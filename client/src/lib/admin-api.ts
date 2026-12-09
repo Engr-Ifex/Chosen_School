@@ -625,3 +625,69 @@ export const updateGalleryVideo = (id: string, input: { title?: string; isPublic
 
 export const deleteGalleryVideo = (id: string, csrf: string) =>
   send<null>(`/admin/gallery/videos/${encodeURIComponent(id)}`, 'DELETE', csrf);
+
+// ---------------------------------------------------------------------------
+// FAQs, testimonials, settings — API_SPEC §4.7, §4.8, §4.10
+// ---------------------------------------------------------------------------
+
+export interface AdminFaq {
+  id: string;
+  question: string;
+  answer: string;
+  order: number;
+  isPublished: boolean;
+}
+
+export const fetchAdminFaqs = () => send<{ data: AdminFaq[] }>('/admin/faqs', 'GET');
+export const createFaq = (question: string, answer: string, csrf: string) => send<AdminFaq>('/admin/faqs', 'POST', csrf, { question, answer });
+export const updateFaq = (id: string, input: { question?: string; answer?: string }, csrf: string) =>
+  send<AdminFaq>(`/admin/faqs/${encodeURIComponent(id)}`, 'PATCH', csrf, input);
+export const setFaqPublished = (id: string, published: boolean, csrf: string) =>
+  send<AdminFaq>(`/admin/faqs/${encodeURIComponent(id)}/${published ? 'publish' : 'unpublish'}`, 'POST', csrf);
+export const reorderFaqs = (ids: string[], csrf: string) => send<{ data: AdminFaq[] }>('/admin/faqs/reorder', 'POST', csrf, { ids });
+export const deleteFaq = (id: string, csrf: string) => send<null>(`/admin/faqs/${encodeURIComponent(id)}`, 'DELETE', csrf);
+
+export type TestimonialStatus = 'pending' | 'approved' | 'rejected';
+
+export interface AdminTestimonial {
+  id: string;
+  authorName: string;
+  text: string;
+  source: 'public' | 'admin';
+  consentAt: string | null;
+  consentVersion: string;
+  status: TestimonialStatus;
+  isPublic: boolean;
+  publishedAt: string | null;
+  adminNotes: string | null;
+  createdAt: string;
+}
+
+export const fetchAdminTestimonials = (status?: TestimonialStatus | '') =>
+  send<{ data: AdminTestimonial[] }>(`/admin/testimonials${status ? `?status=${status}` : ''}`, 'GET');
+export const createAdminTestimonial = (input: { authorName: string; text: string; adminNotes?: string }, csrf: string) =>
+  send<AdminTestimonial>('/admin/testimonials', 'POST', csrf, { ...input, permissionConfirmed: true });
+export const updateTestimonial = (id: string, input: { authorName?: string; text?: string; adminNotes?: string | null }, csrf: string) =>
+  send<AdminTestimonial>(`/admin/testimonials/${encodeURIComponent(id)}`, 'PATCH', csrf, input);
+export const testimonialAction = (id: string, action: 'approve' | 'reject' | 'publish' | 'unpublish', csrf: string) =>
+  send<AdminTestimonial>(`/admin/testimonials/${encodeURIComponent(id)}/${action}`, 'POST', csrf);
+export const deleteTestimonial = (id: string, csrf: string) => send<null>(`/admin/testimonials/${encodeURIComponent(id)}`, 'DELETE', csrf);
+
+export interface AdminSettings {
+  school: {
+    name: string;
+    shortName: string | null;
+    address: string | null;
+    phone: string | null;
+    email: string | null;
+    whatsapp: string | null;
+    mapUrl: string | null;
+  };
+  social: Array<{ platform: string; url: string }>;
+  placement: { academicSessions: string[]; currentSession: string };
+  updatedAt: string | null;
+}
+
+export const fetchAdminSettings = () => send<AdminSettings>('/admin/settings', 'GET');
+export const updateSettings = (input: Partial<Omit<AdminSettings, 'updatedAt'>>, csrf: string) =>
+  send<AdminSettings>('/admin/settings', 'PATCH', csrf, input);

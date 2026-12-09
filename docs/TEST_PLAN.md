@@ -127,7 +127,7 @@ Each test runs against an in-memory MongoDB with the real Express app.
 | API-A25 | `DELETE /admin/categories/:id` in use | `409` with usage count |
 | API-A26 | Bulk PDF with 51 ids | `422`; no partial PDF generated |
 | API-A27 | Bulk PDF with one unknown id | `404`; no partial PDF |
-| API-A28 | `PATCH /admin/settings` removing all primary classes | `422` |
+| API-A28 | `PATCH /admin/settings` supplying `placement.primaryClasses` (class lists are fixed, ADR-033) | `422` naming the field |
 | API-A29 | `PATCH /admin/pages/about` with an unknown section key | `422`, not ignored |
 | API-A30 | `PATCH /admin/pages/about` whose result would drop a required key | `422`; stored document unchanged |
 | API-A31 | `PATCH /admin/pages/about` with a `<script>` in the body | Tag stripped before storage; the saved body contains no script |
@@ -147,6 +147,10 @@ Each test runs against an in-memory MongoDB with the real Express app.
 | API-A45 | Trash a published photo, then restore it | The public copy is deleted on trash; it is restored unpublished |
 | API-A46 | Permanent delete of a gallery photo | Only from the Trash, only with `confirm` equal to the id; the staged file, any public copy and the document are removed, then an audit entry is written |
 | API-A47 | Add a YouTube link | Only the 11-character id is stored (no URL, no query string); the video starts hidden; a look-alike host is `422`; a duplicate is `409` |
+| API-A48 | `POST /admin/testimonials` without `permissionConfirmed: true` | `422`; with it, stored `source: admin`, `pending` (ADR-038) |
+| API-A49 | Create an FAQ with `<script>` in the answer | Sanitised; unpublished until published; publishing twice is `409` |
+| API-A50 | `PATCH /admin/settings` with partial contact details on an empty database | Saved; `/public/site` shows them only after saving; missing ones `null`; one audit entry |
+| API-A51 | Academic sessions: non-consecutive, duplicate, or `currentSession` not in the list | `422`; a valid change moves `/public/placement-options` `currentSession` |
 
 **Pass condition:** every row passes. Rows A01–A06, A16–A18 and A23 are release-blocking
 individually — each corresponds to a privacy or integrity failure, not a cosmetic one.
@@ -424,7 +428,8 @@ that works is not the same as a system that is safe to use.
 | FR-023–FR-025 enquiries and visits | API-P13, API-P18–P20, API-A33–A38, E2E-15 |
 | FR-026–FR-029 announcements and events | API-P03/P04, API-A19–A22, API-A39–A42, E2E-09/10 |
 | FR-030–FR-031 gallery | API-P05, API-A24, API-A43–A47, F-01–F-14, E2E-11 |
-| FR-032–FR-033 testimonials | API-P06/P12, API-A23, E2E-12 |
-| FR-034–FR-035 contact and settings | API-A28, E2E-01 |
+| FR-032–FR-033 testimonials | API-P06/P12, API-A23, API-A48, E2E-12 |
+| FR-004 FAQs | API-A49 |
+| FR-034–FR-035 contact and settings | API-A28, API-A50, API-A51, E2E-01 |
 | FR-036–FR-038 private data, abuse, accessibility | §7, §8, §11 |
 | FR-039–FR-042 operations and recovery | §10, §12 |

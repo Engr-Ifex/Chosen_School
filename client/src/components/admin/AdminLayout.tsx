@@ -67,6 +67,24 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                 Gallery
               </Link>
               <Link
+                to="/admin/faqs"
+                className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
+              >
+                FAQs
+              </Link>
+              <Link
+                to="/admin/testimonials"
+                className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
+              >
+                Testimonials
+              </Link>
+              <Link
+                to="/admin/settings"
+                className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
+              >
+                Settings
+              </Link>
+              <Link
                 to="/admin/trash"
                 className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
               >

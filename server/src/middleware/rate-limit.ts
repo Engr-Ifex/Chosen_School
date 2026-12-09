@@ -118,6 +118,7 @@ export const LIMITS = {
   applicationSubmit: { windowMs: 60 * 60 * 1000, max: 5 },
   enquirySubmit: { windowMs: 60 * 60 * 1000, max: 5 },
   visitSubmit: { windowMs: 60 * 60 * 1000, max: 5 },
+  testimonialSubmit: { windowMs: 60 * 60 * 1000, max: 3 },
   adminPdf: { windowMs: 60 * 60 * 1000, max: 20 },
   adminRequests: { windowMs: 60 * 60 * 1000, max: 600 },
 } as const;

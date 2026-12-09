@@ -17,6 +17,7 @@ import * as api from '../lib/api';
 vi.mock('../lib/api', () => ({
   submitEnquiry: vi.fn(),
   submitVisitRequest: vi.fn(),
+  fetchSite: vi.fn().mockResolvedValue(null),
 }));
 
 const submitEnquiry = vi.mocked(api.submitEnquiry);

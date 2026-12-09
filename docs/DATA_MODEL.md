@@ -469,10 +469,13 @@ worse than an extra click. Approved 24 October 2026.
 | `answer` | String | yes | Sanitised HTML |
 | `order` | Number | yes | |
 | `isPublished` | Boolean | yes | Default false |
-| `deletedAt` | Date \| null | no | |
 | `createdAt` / `updatedAt` | Date | yes | |
 
-**Indexes:** `{ isPublished: 1, order: 1 }`, `{ deletedAt: 1 }`.
+**Indexes:** `{ isPublished: 1, order: 1 }`.
+
+**As built (S18, 9 December 2026):** `deletedAt` was dropped. Q11 limits Trash to applications, and
+an FAQ holds no personal data, so delete is a hard delete behind a confirmation. `answer` is
+sanitised with the announcement allowlist (`lib/sanitize.ts`).
 
 ---
 
@@ -485,6 +488,7 @@ worse than an extra click. Approved 24 October 2026.
 | `source` | String | yes | `public` \| `admin` |
 | `consentGiven` | Boolean | yes | Must be `true` when `source = 'public'` |
 | `consentAt` | Date \| null | no | |
+| `consentVersion` | String | yes | Which consent wording the author agreed to, e.g. `draft-2026-12-09`, or `admin-confirmed` for an item the administrator entered with permission (ADR-038). Not personal data |
 | `status` | String | yes | `pending` \| `approved` \| `rejected` |
 | `publishedAt` | Date \| null | no | Null = not public |
 | `adminNotes` | String | no | **Private.** Never returned publicly |
@@ -541,6 +545,18 @@ against these lists (§4.2).
 
 **Sensitivity:** public by design — this is the contact information shown on the public site.
 The exception is `branding.logoKey`, which is only a storage key.
+
+**As built (S18, 9 December 2026):**
+- `school.address` and `school.phone` are **no longer required**. FR-034 says missing details are
+  omitted until the school supplies them, never invented, so the administrator must be able to
+  save a partial record. Relaxing `required` needs no migration: every existing document stays
+  valid.
+- The document is created by the first save from the admin Settings screen if it does not exist.
+- `primaryClasses` / `secondaryClasses` are **not editable** through the API (fixed school data
+  since the S04 correction); a `PATCH` that names them is refused.
+- `academicSessions` must match `YYYY/YYYY` with consecutive years, without duplicates;
+  `currentSession` must be one of them. This closes ARCHITECTURE §15 Q17.
+- Social links: up to 10, each `https://`, platform from a fixed list.
 
 ---
 

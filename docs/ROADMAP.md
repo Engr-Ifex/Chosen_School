@@ -66,15 +66,14 @@ Every slice states the same eleven things:
 | S15 | Backups and restore drill | S14, Atlas + Supabase backup project | Yes |
 | S16 | Announcements and events | S06 | No |
 | S17 | Gallery | S08, S13 | Partly |
-| S18 | FAQs, testimonials, settings | S06 | No |
+| S18 | FAQs, testimonials, settings | S06 | No — **done** |
 | S19 | School information content | S18 | No |
 | S20 | Accessibility, responsive, Stage 1 gate | S14, **S15**, S16–S19 | Yes |
 
-**Progress (5 Dec 2026):** S00–S06, S08–S13, S16 and S17 complete. **S07** checks are folded into S14.
+**Progress (9 Dec 2026):** S00–S06, S08–S13 and S16–S18 complete. **S07** checks are folded into S14.
 **S14 in progress**: deployed; T3 passed at `TRUST_PROXY_HOPS=4`; T1 (Safari) is owner-run.
-**S15 deferred** (ADR-036). Next build slice: **S18** (FAQs, testimonials, settings), which needs
-D-06 (testimonial name display) and D-07 (consent wording) from the school before the public
-testimonial form goes live.
+**S15 deferred** (ADR-036). Next build slice: **S19** (school information content). The testimonial
+form is live with **draft** consent wording (ADR-038); the school should confirm it (D-07).
 
 ---
 
@@ -945,6 +944,36 @@ consent itself (D-11, `SECURITY.md` §13.3).
 **Risks / rollback** — Publishing a testimonial without permission. Consent flag enforced in the schema.
 **DoD** — Submit, approve, publish, unpublish, confirm each step's public effect.
 
+**Completed 9 December 2026.** Decisions first: ADR-038 (draft consent wording now, served by the
+server and versioned on each testimonial; the administrator sets the displayed name per item;
+admin-entered testimonials need a permission confirmation). DATA_MODEL §10–§12 updated; ARCHITECTURE
+§15 Q17 (moving the academic session on) is closed by the Settings screen.
+
+**DoD run** (local database, browser): a testimonial sent through the public form arrived
+`pending` with the consent version; approved, it was **still not public**; the name was shortened
+in the admin screen, then published, and the public page showed it under the new name; unpublished,
+it **disappeared on the next load**. Settings: an `http://` map link was refused with the error on
+the field; after saving, the Contact page and footer showed address, phone, map and WhatsApp, and
+**no email row** because none was entered. An FAQ added unpublished, published, and expanded on
+`/faqs`. No horizontal scroll at 375 px.
+
+**Found and fixed while doing it:**
+- Public reads are cached for 60 s, so a just-unpublished testimonial stayed visible in the browser.
+  The testimonial list is now `no-cache` (ETag keeps it cheap), so withdrawal takes effect at once.
+- The development seed wrote placeholder address and phone values, which would now be shown
+  publicly. It leaves them empty.
+
+**Verify:** API-P06, API-P12, API-A23, API-A28 (reworded: class lists are fixed, ADR-033), E2E-12
+at API level, and the new API-A48 to A51 (`routes/content.test.ts`, 15 tests, database); the pages
+(`pages/Testimonials.test.tsx`, 5).
+
+**Owner actions:**
+- **Confirm the consent wording (D-07).** Changing it means a new `TESTIMONIAL_CONSENT` version;
+  earlier testimonials keep the version they agreed to.
+- **Enter the school's real contact details** in Settings. Nothing is shown until then.
+- **After deploying, run `npm run sync-indexes --workspace server`** once against production, for
+  the new `faqs` and `testimonials` indexes (`autoIndex` is off).
+
 ### S19 — School information content
 **Outcome** — The administrator edits the fixed text sections of About, Academics (Primary and Secondary) and Admissions. Public pages render them, and show an honest empty state where the school has not supplied text.
 **Covers** — FR-002, FR-003.
@@ -1022,8 +1051,8 @@ baseline and **D-02** gender values — ADR-031. **D-04** / Q13 editable school 
 |---|---|---|---|
 | D-03 | Supply class lists and academic session names (placeholders acceptable until Stage 1 demo) | S04 for real use | School |
 | D-05 | Q12 — event time-of-day | S16 | You |
-| D-06 | Q15 — testimonial name display | S18 | School |
-| D-07 | Consent wording for testimonials | S18 public form | School + counsel |
+| ~~D-06~~ | Q15 — testimonial name display | **Resolved 9 Dec 2026 (ADR-038):** admin sets per item | — |
+| D-07 | Consent wording for testimonials | **Interim (ADR-038):** draft wording live; school + counsel to approve before Stage 2 | School + counsel |
 | D-08 | Q1 — Vercel Hobby eligibility | S14 | Vercel support |
 | D-09 | Q7 — retention and permanent-deletion policy | Stage 2 | School |
 | D-10 | Q6 — Atlas tier for Stage 2 | Stage 2 | School |

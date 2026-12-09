@@ -168,6 +168,11 @@ Returns only: school name, short name, address, phone, email, WhatsApp number, m
 links, logo URL. **Never** the placement lists' internal identifiers, the admin email, or
 anything from `settings` not on that list.
 
+**As built (S18):** `{ name, shortName, address, phone, email, whatsapp, mapUrl, social, logoUrl }`.
+Missing values are `null` (or `[]`), and `200` on an empty database with `name: "Chosen School"`.
+`whatsapp` is digits with the country code, for a `wa.me` link. `logoUrl` is always `null`
+until a logo upload exists. `Cache-Control: public, max-age=60`.
+
 ### 2.3 `GET /public/placement-options`
 
 ```json
@@ -572,6 +577,12 @@ so no third-party script runs until the visitor asks for it.
 `GET`, `POST`, `GET /:id`, `PATCH /:id`, `DELETE /:id`, plus `POST /:id/publish` and
 `POST /:id/unpublish`. Creation defaults to `isPublished: false`.
 
+**As built (S18):** no `GET /:id` (the list carries everything). `POST /admin/faqs/reorder` with
+`{ ids }` sets the order. The answer is sanitised with the announcement allowlist; an answer empty
+after sanitising is `422`. Publishing an already published FAQ (or the reverse) is `409`. Delete
+is permanent (no trash: an FAQ holds no personal data). Public: `GET /public/faqs` →
+`{ data: [{ id, question, answer }] }`, published only, in order.
+
 ### 4.8 Testimonials
 
 | Method | Path | Purpose |
@@ -590,6 +601,22 @@ unreviewed parent text on the public site.
 
 `adminNotes` is never returned by a public endpoint, and is excluded from any export.
 
+**As built (S18, ADR-038):**
+- `POST /admin/testimonials` adds one received another way. It requires `permissionConfirmed: true`
+  (`422` otherwise), stores `source: "admin"` and `consentVersion: "admin-confirmed"`, and starts
+  `pending`.
+- `GET /admin/testimonials?status=pending|approved|rejected` filters. Each item carries
+  `isPublic` (approved and published).
+- Approve works from `pending` or `rejected`; reject from `pending` or `approved`, and **rejecting
+  clears `publishedAt`**. Any other transition is `409`.
+- The displayed name is edited with `PATCH` (D-06: the administrator decides per item).
+- Public: `GET /public/testimonials` → `{ data: [{ id, authorName, text }] }`, newest published
+  first, `Cache-Control: no-cache` so an unpublished one disappears at once.
+  `GET /public/testimonials/consent` → `{ version, text }`; the form shows this exact text and the
+  server records the version with each submission. `POST /public/testimonials` takes
+  `{ authorName, text, consentGiven: true }`, is origin-checked and limited to **3 per hour per
+  IP**, and returns `{ id }`.
+
 ### 4.9 Categories
 
 `GET`, `POST`, `PATCH`, `DELETE` under `/admin/categories`, with `?scope=gallery|announcement`.
@@ -605,6 +632,16 @@ Placement lists are validated on write: no empty strings, no duplicates, at leas
 section, and `currentSession` must exist in `academicSessions`. Removing a class that existing
 applications reference is allowed — historical records keep the class name they were submitted
 with, because the value is stored on the application, not referenced.
+
+**As built (S18):** the class lists are fixed school data (`config/school.ts`, ADR-033) and are
+**not** editable here: `placement.primaryClasses` or `secondaryClasses` in a `PATCH` is `422`
+naming the field. Editable: `school` (`name`, `shortName`, `address`, `phone`, `email`,
+`whatsapp` stored as 8–15 digits, `mapUrl` https only), `social` (up to 10, https, platform one of
+facebook, instagram, x, youtube, tiktok, linkedin) and `placement.academicSessions` /
+`currentSession`. Sessions are `YYYY/YYYY` with consecutive years and no duplicates;
+`currentSession` must be in the list (`422` on `placement.currentSession`). Unknown keys are
+`422`. The first save creates the document. The audit entry `settings.updated` names the sections
+changed, not their values.
 
 ---
 

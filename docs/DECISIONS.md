@@ -51,6 +51,7 @@
 | ADR-035 | Local development uses its own database, never Atlas | Accepted |
 | ADR-036 | Go live without backups; S15 deferred (risk accepted) | Accepted |
 | ADR-037 | Gallery photos staged privately, copied out on publish (D-13) | Accepted |
+| ADR-038 | Testimonials: draft consent wording now; display name set per item (D-07 interim, D-06) | Accepted |
 
 ---
 
@@ -785,5 +786,31 @@ must be removable for good, and the free plan's 1 GB is finite.
 
 **Rejected:** Option B (upload straight to the public bucket). It is simpler, but an uploaded,
 unpublished photo of a child would be reachable by anyone holding its URL.
+
+---
+
+### ADR-038 — Testimonials: draft consent wording now, display name set per item (D-07 interim, D-06)
+**Status:** Accepted · **Date:** 2026-12-09 · **Owner decision** · **Affects:** D-06, D-07, ROADMAP S18, PRD FR-032/FR-033
+
+**D-07 — consent wording.** The roadmap held the public testimonial form back until the school
+(and counsel) approved the consent wording. The owner chose to go live with **draft wording
+written during S18**, accepting that parents will agree to text that has not been approved.
+- The wording is a versioned constant (`TESTIMONIAL_CONSENT` in the server, served to the form at
+  `GET /public/testimonials/consent`), and **each testimonial stores the version its author agreed to** (`consentVersion`,
+  e.g. `draft-2026-12-09`). When approved wording replaces it, the version changes, and earlier
+  submissions remain traceable to what they agreed to.
+- The draft says only what the system actually does: the school reviews before publishing, may
+  shorten or edit for length, may decline to publish, and removes it on request.
+- **Revisit:** replace with approved wording before Stage 2 (SG list), or sooner if the school or
+  counsel object. D-07 stays open, now as "approve the draft", not "write it".
+
+**D-06 — how the author's name appears.** The parent gives a name "as you would like it shown";
+the administrator may edit it before publishing (for example "Mrs A., parent"). No automatic
+formatting is applied, so the school can set a house style later without a code change. D-06 is
+resolved as an editorial choice per item.
+
+**Also decided inside S18, recorded here:** testimonials received through other channels may be
+entered by the administrator only with an explicit confirmation that the author's permission was
+obtained (FR-033), stored as `source: 'admin'`, `consentVersion: 'admin-confirmed'`.
 
 ---

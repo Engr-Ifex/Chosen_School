@@ -272,3 +272,43 @@ export async function fetchGallery(): Promise<{ images: PublicGalleryImage[]; vi
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Site details, FAQs, testimonials — API_SPEC §2.2, §2.7
+// ---------------------------------------------------------------------------
+
+export interface PublicSite {
+  name: string;
+  shortName: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  /** Digits with country code, for wa.me. */
+  whatsapp: string | null;
+  mapUrl: string | null;
+  social: Array<{ platform: string; url: string }>;
+}
+
+async function getJson<T>(path: string): Promise<T | null> {
+  try {
+    const response = await request(path, { method: 'GET' });
+    if (!response.ok) return null;
+    return (await response.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export const fetchSite = () => getJson<PublicSite>('/public/site');
+
+export const fetchFaqs = async () =>
+  (await getJson<{ data: Array<{ id: string; question: string; answer: string }> }>('/public/faqs'))?.data ?? null;
+
+export const fetchTestimonials = async () =>
+  (await getJson<{ data: Array<{ id: string; authorName: string; text: string }> }>('/public/testimonials'))?.data ?? null;
+
+export const fetchTestimonialConsent = () => getJson<{ version: string; text: string }>('/public/testimonials/consent');
+
+export function submitTestimonial(body: { authorName: string; text: string; consentGiven: true }): Promise<FormResult> {
+  return submitForm('/public/testimonials', body, 'testimonial');
+}

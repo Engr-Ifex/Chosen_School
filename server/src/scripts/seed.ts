@@ -44,10 +44,12 @@ async function seedSettings(): Promise<void> {
     { key: SETTINGS_KEY },
     {
       $set: {
-        'school.name': 'PLACEHOLDER — school name not yet supplied',
-        'school.shortName': 'PLACEHOLDER',
-        'school.address': 'PLACEHOLDER — school address not yet supplied',
-        'school.phone': '0000000000',
+        // Contact details stay empty: they are shown publicly (S18), and only
+        // the school's own details, entered in Settings, may appear there.
+        'school.name': 'Chosen School',
+        'school.shortName': null,
+        'school.address': null,
+        'school.phone': null,
         'school.email': null,
         'school.whatsapp': null,
         'school.mapUrl': null,

@@ -4,6 +4,8 @@ import { Container } from './components/ui/Container';
 import { SessionGate } from './components/admin/SessionGate';
 import Admissions from './pages/Admissions';
 import Contact from './pages/Contact';
+import Faqs from './pages/Faqs';
+import Testimonials from './pages/Testimonials';
 import Gallery from './pages/Gallery';
 import News from './pages/News';
 import AdminApplicationDetail from './pages/admin/AdminApplicationDetail';
@@ -11,6 +13,9 @@ import AdminApplications from './pages/admin/AdminApplications';
 import AdminAnnouncementEditor from './pages/admin/AdminAnnouncementEditor';
 import AdminAnnouncements from './pages/admin/AdminAnnouncements';
 import AdminCategories from './pages/admin/AdminCategories';
+import AdminFaqs from './pages/admin/AdminFaqs';
+import AdminSettings from './pages/admin/AdminSettings';
+import AdminTestimonials from './pages/admin/AdminTestimonials';
 import AdminGallery from './pages/admin/AdminGallery';
 import AdminInbox from './pages/admin/AdminInbox';
 import AdminInboxDetail from './pages/admin/AdminInboxDetail';
@@ -60,6 +65,8 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/news" element={<News />} />
           <Route path="/gallery" element={<Gallery />} />
+          <Route path="/faqs" element={<Faqs />} />
+          <Route path="/testimonials" element={<Testimonials />} />
         </Route>
 
         {/* Admin: sign-in is public, everything else sits behind the gate. */}
@@ -74,6 +81,9 @@ export default function App() {
           <Route path="/admin/categories" element={<AdminCategories key="announcement" scope="announcement" />} />
           <Route path="/admin/gallery" element={<AdminGallery />} />
           <Route path="/admin/gallery/categories" element={<AdminCategories key="gallery" scope="gallery" />} />
+          <Route path="/admin/faqs" element={<AdminFaqs />} />
+          <Route path="/admin/testimonials" element={<AdminTestimonials />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="/admin/enquiries" element={<AdminInbox key="enquiries" kind="enquiries" />} />
           <Route path="/admin/enquiries/:id" element={<AdminInboxDetail key="enquiries" kind="enquiries" />} />
           <Route path="/admin/visit-requests" element={<AdminInbox key="visit-requests" kind="visit-requests" />} />

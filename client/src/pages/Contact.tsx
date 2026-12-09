@@ -4,6 +4,7 @@ import { Container } from '../components/ui/Container';
 import { Field } from '../components/ui/Field';
 import { Select } from '../components/ui/Select';
 import { Textarea } from '../components/ui/Textarea';
+import { hasContactDetails, SchoolContact, useSite } from '../components/site/SchoolContact';
 import { submitEnquiry, submitVisitRequest, type FieldErrors, type FormResult } from '../lib/api';
 import { ENQUIRY_SUCCESS_MESSAGE, VISIT_REQUEST_SUCCESS_MESSAGE } from '../lib/messages';
 
@@ -14,10 +15,8 @@ import { ENQUIRY_SUCCESS_MESSAGE, VISIT_REQUEST_SUCCESS_MESSAGE } from '../lib/m
  * confirmation. Success is shown only after the server confirms saving, and the
  * visit confirmation says the request was received, not booked.
  *
- * School contact details (address, phone, map) are **not** shown yet: DESIGN.md
- * says to display only school-approved details, and those arrive with the
- * settings screen (S18). Inventing them here would publish something the
- * school never approved.
+ * School contact details come from Settings (S18) and appear only once the
+ * administrator has entered them; nothing is invented (FR-034, DESIGN.md §4.8).
  */
 
 type FieldKind = 'text' | 'tel' | 'email' | 'section' | 'date' | 'time' | 'textarea';
@@ -263,6 +262,7 @@ function InboxForm({
 }
 
 export default function Contact() {
+  const site = useSite();
   return (
     <Container>
       <div className="py-10">
@@ -271,6 +271,17 @@ export default function Contact() {
           Send a question, or ask to visit the school. You do not need an account. The school reads
           every message and follows up personally.
         </p>
+
+        {site && hasContactDetails(site) && (
+          <section aria-labelledby="details-heading" className="mt-8 rounded-[var(--radius-card)] border border-line bg-surface p-6">
+            <h2 id="details-heading" className="text-xl font-semibold text-brand-dark">
+              Reach the school directly
+            </h2>
+            <div className="mt-4 text-ink">
+              <SchoolContact site={site} />
+            </div>
+          </section>
+        )}
 
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <InboxForm

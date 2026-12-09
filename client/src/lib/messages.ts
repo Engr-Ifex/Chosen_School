@@ -34,3 +34,10 @@ export const ENQUIRY_SUCCESS_MESSAGE =
  */
 export const VISIT_REQUEST_SUCCESS_MESSAGE =
   'Your visit request has been received. This is not yet a confirmed visit — the school will contact you to confirm a time or suggest another.';
+
+/**
+ * Testimonial confirmation (FR-032, DESIGN.md §5.7): received, reviewed
+ * first, and not guaranteed to be published.
+ */
+export const TESTIMONIAL_SUCCESS_MESSAGE =
+  'Thank you. Your testimonial has been received. The school reviews every testimonial before deciding whether to publish it.';

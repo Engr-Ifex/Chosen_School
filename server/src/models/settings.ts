@@ -22,8 +22,8 @@ export interface SettingsShape {
   school: {
     name: string;
     shortName?: string | null;
-    address: string;
-    phone: string;
+    address?: string | null;
+    phone?: string | null;
     email?: string | null;
     whatsapp?: string | null;
     mapUrl?: string | null;
@@ -64,8 +64,9 @@ const settingsSchema = new Schema<SettingsShape>(
     school: {
       name: { type: String, required: true, trim: true, maxlength: 160 },
       shortName: { type: String, trim: true, maxlength: 80, default: null },
-      address: { type: String, required: true, trim: true, maxlength: 300 },
-      phone: { type: String, required: true, trim: true, maxlength: 30 },
+      // Optional since S18: missing details are omitted, never invented (FR-034).
+      address: { type: String, trim: true, maxlength: 300, default: null },
+      phone: { type: String, trim: true, maxlength: 30, default: null },
       email: { type: String, trim: true, lowercase: true, maxlength: 254, default: null },
       whatsapp: { type: String, trim: true, maxlength: 20, default: null },
       mapUrl: { type: String, trim: true, maxlength: 500, default: null },

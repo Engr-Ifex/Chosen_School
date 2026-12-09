@@ -58,11 +58,22 @@ export function isValidClassForSection(section: string, className: string): bool
  * only the bootstrap value used before an administrator has set one, so that a
  * submission is never rejected for a reason the parent cannot fix.
  *
- * It must be reviewed when the school year rolls over. There is no admin screen
- * to change it yet — that arrives with the admin settings work, and until then
- * this constant is the only way to move the session on.
+ * Since S18 the administrator moves the session on from Settings
+ * (`settings.placement.currentSession`); this constant is only the fallback
+ * when nothing has been set.
  */
 export const DEFAULT_ACADEMIC_SESSION = '2026/2027';
+
+/**
+ * An academic session: two consecutive years, `2026/2027`. Checked here for
+ * shape; `isConsecutiveSession` checks the years follow on.
+ */
+export const ACADEMIC_SESSION_PATTERN = /^(\d{4})\/(\d{4})$/;
+
+export function isConsecutiveSession(value: string): boolean {
+  const match = ACADEMIC_SESSION_PATTERN.exec(value);
+  return Boolean(match && Number(match[2]) === Number(match[1]) + 1);
+}
 
 /** Resolves the session an application is filed under. Never from the client. */
 export function resolveAcademicSession(configured: string | null | undefined): string {
