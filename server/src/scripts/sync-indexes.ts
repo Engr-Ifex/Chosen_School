@@ -20,6 +20,8 @@ import { Announcement } from '../models/announcement.js';
 import { Application } from '../models/application.js';
 import { Category } from '../models/category.js';
 import { Enquiry } from '../models/enquiry.js';
+import { GalleryItem } from '../models/galleryitem.js';
+import { GalleryVideo } from '../models/galleryvideo.js';
 import { RateLimit } from '../models/ratelimit.js';
 import { Session } from '../models/session.js';
 import { Settings } from '../models/settings.js';
@@ -39,6 +41,8 @@ const models = [
   ['visitrequests', VisitRequest],
   ['announcements', Announcement],
   ['categories', Category],
+  ['galleryitems', GalleryItem],
+  ['galleryvideos', GalleryVideo],
 ] as const;
 
 async function main(): Promise<void> {

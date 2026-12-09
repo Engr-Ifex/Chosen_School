@@ -515,7 +515,7 @@ is not public until an administrator publishes it" — **that control cannot be 
 database flag alone when the bucket is public.** Setting `isPublic: false` hides the image from the
 site's listings, but anyone with the URL can still fetch it.
 
-Two ways to resolve this, and it needs your decision (**D-13**):
+**Resolved 5 December 2026: Option A (ADR-037).** The options as they were presented:
 
 | Option | How it works | Trade-off |
 |---|---|---|
@@ -770,8 +770,8 @@ Required before real applications are accepted:
     one gigabyte.
 12. **5 GB monthly egress.** Private photographs pass through the API, so they are counted once by
     Supabase and again by Render. Fine at this scale; not a limit to forget.
-13. **Gallery publication is weaker than designed** unless D-13 is resolved. A public bucket serves
-    every object in it, so an uploaded-but-unpublished image is still reachable by URL.
+13. **Gallery publication** — resolved 5 December 2026 by **ADR-037** (D-13, Option A): uploads are
+    staged in the private bucket and copied to the public bucket only on publish.
 
 ---
 

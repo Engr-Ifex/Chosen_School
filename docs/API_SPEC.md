@@ -538,6 +538,35 @@ intrinsic dimensions.
 payload later. The public page embeds `youtube-nocookie.com` behind a click-to-load placeholder,
 so no third-party script runs until the visitor asks for it.
 
+**As built (S17, 5 December 2026 — ADR-037, stage then publish):**
+- **Upload** goes to the private bucket under `gallery-staging/`. The upload's text parts are
+  `altText` (required), `caption` and `categoryId`. The response has `isPublic: false`,
+  `publicUrl: null` and `previewUrl` (below).
+- **`POST /:id/publish`** requires the body `{ "permissionConfirmed": true }` (otherwise
+  `VALIDATION_ERROR`). It copies the photo into `gallery-public` and records
+  `permissionConfirmedAt`. Publishing twice, or publishing a trashed photo, is `409`.
+- **`POST /:id/unpublish`** deletes the public copy **before** updating the record; a photo that is
+  not published is `409`. **`DELETE /:id`** (Trash) unpublishes first. **Restore** leaves the photo
+  unpublished.
+- **Added beyond the table above:**
+  - `GET /admin/gallery/:id/image` streams the staged original for admin previews
+    (`private, no-store`).
+  - `DELETE /admin/gallery/:id/permanent` (Trash only, body `{ "confirm": "<id>" }`) removes any
+    public copy, the staged file, the document, then writes the audit entry.
+  - `GET /admin/gallery?trashed=true` lists the Trash.
+- **`POST /reorder`** takes every id in its new order; an unknown or trashed id is
+  `VALIDATION_ERROR`.
+- **Videos:** links are accepted over http(s) for `youtube.com`, `www.`/`m.youtube.com` and
+  `youtu.be` (`watch?v=`, `/shorts/`, `/embed/`, `/live/`); a look-alike host is refused. New
+  videos start hidden. `PATCH { isPublic: true }` shows one and sets `publishedAt`. A duplicate id
+  is `409`.
+- **`GET /public/gallery`** returns `{ images: [{ id, url, width, height, altText, caption,
+  category }], videos: [{ id, youtubeId, title }] }`, in manual order, with
+  `Cache-Control: public, max-age=60`. Only photos with `isPublic`, a public copy and no
+  `deletedAt` are included. `?category=<slug>` filters photos.
+- **Storage errors** (Supabase unreachable or timing out) are retried once, then returned as
+  `503 SERVICE_UNAVAILABLE` with a retry message rather than a generic `500`.
+
 ### 4.7 FAQs
 
 `GET`, `POST`, `GET /:id`, `PATCH /:id`, `DELETE /:id`, plus `POST /:id/publish` and

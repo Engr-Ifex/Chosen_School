@@ -28,7 +28,12 @@ export interface SupabaseDriverOptions {
   fetchImpl?: typeof fetch;
   /** Per-request timeout. A paused project or a slow network must not hang an upload forever. */
   timeoutMs?: number;
+  /** Pause before the single retry of a transient failure. Tests pass 0. */
+  retryDelayMs?: number;
 }
+
+/** Statuses worth one retry: gateway errors and Supabase's 544 upstream timeout. */
+const TRANSIENT_STATUS = new Set([502, 503, 504, 544]);
 
 /** What a server-generated key may contain: `applications/<uuid>.webp` and similar. */
 const SAFE_KEY = /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]+$/;
@@ -69,6 +74,7 @@ async function isNotFound(response: Response): Promise<boolean> {
 export function createSupabaseDriver(options: SupabaseDriverOptions): StorageDriver {
   const doFetch = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? 20_000;
+  const retryDelayMs = options.retryDelayMs ?? 1_000;
   const base = `${options.url}/storage/v1/object`;
   const bucket = encodeURIComponent(options.bucket);
 
@@ -78,8 +84,24 @@ export function createSupabaseDriver(options: SupabaseDriverOptions): StorageDri
     ...extra,
   });
 
-  const call = (url: string, init: RequestInit) =>
-    doFetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  /**
+   * One retry, only for failures that are usually momentary: a network error,
+   * or a 502/503/504/544 from Supabase. 544 is its upstream timeout, seen in
+   * practice on 5 December 2026 when a quiet free-tier project was waking up;
+   * the second attempt succeeded. Every call here is safe to repeat (uploads
+   * use upsert; reads and deletes are idempotent). A 4xx is never retried.
+   */
+  const call = async (url: string, init: RequestInit): Promise<Response> => {
+    const attempt = () => doFetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+    try {
+      const response = await attempt();
+      if (!TRANSIENT_STATUS.has(response.status)) return response;
+    } catch {
+      // Network failure: fall through to the single retry.
+    }
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+    return attempt();
+  };
 
   return {
     async put(key, data, contentType) {

@@ -384,7 +384,8 @@ share only an admin screen.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `storageKey` | String | yes | UUID key in Supabase `gallery-public` |
+| `stagingKey` | String | yes | `gallery-staging/<uuid>.webp` in the **private** bucket. The original; always present (ADR-037) |
+| `publicKey` | String \| null | no | `gallery/<uuid>.webp` in `gallery-public`. Present **only while published**; deleted on unpublish |
 | `contentType` | String | yes | `image/webp` |
 | `width` / `height` | Number | yes | Intrinsic dimensions, prevents layout shift |
 | `bytes` | Number | yes | |
@@ -394,12 +395,15 @@ share only an admin screen.
 | `order` | Number | yes | Manual ordering |
 | `isPublic` | Boolean | yes | **Default false** |
 | `publishedAt` | Date \| null | no | Set when made public |
+| `permissionConfirmedAt` | Date \| null | no | When the administrator last confirmed, at publish, that the school has permission to publish the image (S17 "Risks"). Not personal data |
 | `deletedAt` | Date \| null | no | Trash |
 | `createdAt` / `updatedAt` | Date | yes | |
 
-**The visibility rule:** an uploaded image has `isPublic = false` and `publishedAt = null`. It
-becomes public only through an explicit administrator action. This is the single control that
-keeps an upload from appearing on the public site by accident.
+**The visibility rule:** an uploaded image has `isPublic = false`, `publishedAt = null` and
+`publicKey = null`, so no public object exists. It becomes public only through an explicit
+administrator action, which confirms permission and copies the staged object into the public
+bucket (ADR-037). `isPublic` and `publicKey` change together; the public listing requires both and
+`deletedAt = null`.
 
 **Indexes:** `{ isPublic: 1, categoryId: 1, order: 1 }`, `{ deletedAt: 1 }`.
 
@@ -639,7 +643,8 @@ child's record.
 
 **Actions:** `auth.login.success`, `auth.login.failure`, `auth.logout`,
 `auth.password.changed`, `application.permanently_deleted`, `announcement.published`,
-`announcement.unpublished`, `announcement.deleted` (S16), `gallery.image_unpublished`,
+`announcement.unpublished`, `announcement.deleted` (S16), `gallery.image_published` (meta
+`permissionConfirmed: true`), `gallery.image_unpublished`, `gallery.image_deleted` (S17),
 `settings.updated`. Announcement entries record the id, plus `urgent` or `kind`/`wasPublished`, never the text.
 
 **Indexes:** `{ at: -1 }`, `{ action: 1, at: -1 }`.

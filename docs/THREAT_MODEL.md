@@ -140,7 +140,7 @@ Likelihood and impact are judgements for this specific system, not generic score
 | T-14 | Backup archive stolen and read | Info disclosure | Medium | Critical | Encrypted with `age` before upload; key held offline; stored in a separate project | Low | Drill |
 | T-15 | Compromised API deletes the backups | Destruction | Medium | Critical | Backup project key never present on the server — project separation, since a Supabase key cannot be bucket-scoped (D-12) | **Medium** | Env review |
 | T-31 | Supabase project pauses after 7 days idle; uploads and gallery images fail | DoS | **High** | High | External uptime monitor on the public gallery and health endpoint; documented manual resume; keep-alive traffic during term time | **Medium** | Monitor |
-| T-32 | Gallery image reachable before it is published | Info disclosure | **High** | High | Public bucket serves every object; needs the stage-then-publish design (D-13) | **Medium** | SEC-03 |
+| T-32 | Gallery image reachable before it is published | Info disclosure | **High** | High | Public bucket serves every object. **Mitigated by ADR-037 (stage-then-publish, S17):** unpublished images exist only in the private bucket | **Low** | SEC-03 |
 | T-33 | Leaked service-role key exposes every bucket | Elevation | Low | Critical | Backend-only, never logged, never in `VITE_*`; rotation procedure documented | Medium | Env review |
 | T-16 | Dependency compromise | Elevation | Low | Critical | Lockfile; `npm ci`; minimal dependency surface; review before adding | **Medium** | `npm audit` |
 | T-17 | Secret leaked via a `VITE_` variable or committed `.env` | Info disclosure | Medium | Critical | Prefix discipline; `.gitignore`; scan the built bundle | Low | SEC-06 |
@@ -173,7 +173,7 @@ They should be accepted in writing, by the school, before Stage 2:
 6. **T-29** — backups inherently retain deleted data until they expire.
 7. **T-31** — a Supabase project pauses after seven days idle. This cannot be engineered away
    without a paid plan or continuous traffic.
-8. **T-32** — an unpublished gallery image is reachable by URL until D-13 is resolved.
+8. **T-32** — mitigated 5 December 2026 (ADR-037): an unpublished gallery image has no public object.
 9. **T-33** — a leaked service-role key is catastrophic and cannot be scoped down.
 
 Add **T-19** and **T-20**: both are direct consequences of free-tier behaviour that cannot be

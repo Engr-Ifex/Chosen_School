@@ -9,6 +9,7 @@
 import { AppError } from '../errors.js';
 import { Announcement } from '../models/announcement.js';
 import { Category, slugify, type CategoryScope } from '../models/category.js';
+import { GalleryItem } from '../models/galleryitem.js';
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 
@@ -51,10 +52,11 @@ function isDuplicate(error: unknown): boolean {
   return (error as { code?: number }).code === 11000;
 }
 
-/** How many items use a category. Gallery items join this count in S17. */
+/** How many items use a category (announcements, or gallery photos for S17). */
 async function usageCount(id: string, scope: CategoryScope): Promise<number> {
   if (scope === 'announcement') return Announcement.countDocuments({ categoryId: id });
-  return 0;
+  // Trashed photos still count: restoring one must not find its category gone.
+  return GalleryItem.countDocuments({ categoryId: id });
 }
 
 export async function listCategories(scope: CategoryScope): Promise<CategoryDto[]> {

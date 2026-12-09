@@ -240,3 +240,35 @@ export async function fetchPublicItems(
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Gallery — API_SPEC §2.5
+// ---------------------------------------------------------------------------
+
+export interface PublicGalleryImage {
+  id: string;
+  /** Public bucket URL (or the local development stand-in). */
+  url: string;
+  width: number;
+  height: number;
+  altText: string;
+  caption: string | null;
+  category: { id: string; name: string; slug: string } | null;
+}
+
+export interface PublicGalleryVideo {
+  id: string;
+  /** The 11-character id only. The page builds the embed URL itself. */
+  youtubeId: string;
+  title: string;
+}
+
+export async function fetchGallery(): Promise<{ images: PublicGalleryImage[]; videos: PublicGalleryVideo[] } | null> {
+  try {
+    const response = await request('/public/gallery', { method: 'GET' });
+    if (!response.ok) return null;
+    return (await response.json()) as { images: PublicGalleryImage[]; videos: PublicGalleryVideo[] };
+  } catch {
+    return null;
+  }
+}

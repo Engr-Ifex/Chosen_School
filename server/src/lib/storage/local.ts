@@ -25,26 +25,30 @@ const ROOT = resolve(process.env.STORAGE_DIR ?? join(process.cwd(), '.storage'))
  * Rejects absolute keys, traversal, and anything that escapes after
  * normalisation — including Windows separators and encoded dots.
  */
-function pathFor(key: string): string {
+function pathFor(root: string, key: string): string {
   if (key === '' || key.includes('\0')) throw new Error('Invalid storage key');
 
-  const target = resolve(ROOT, key);
+  const target = resolve(root, key);
 
   // `resolve` normalises `..`, so comparing prefixes is the reliable check.
-  if (target !== ROOT && !target.startsWith(ROOT + sep)) {
+  if (target !== root && !target.startsWith(root + sep)) {
     throw new Error('Invalid storage key');
   }
 
   return target;
 }
 
-export function createLocalDriver(): StorageDriver {
+/**
+ * @param root Storage root. Defaults to `STORAGE_DIR` (private files). The local
+ *             stand-in for the public gallery bucket passes `<root>/public`.
+ */
+export function createLocalDriver(root: string = ROOT): StorageDriver {
   return {
     // `contentType` is part of the interface for drivers that must record it
     // (Supabase stores it as object metadata). This one always writes WebP, and
     // the reader sets the header, so the value is not needed here.
     async put(key, data) {
-      const target = pathFor(key);
+      const target = pathFor(root, key);
       await mkdir(dirname(target), { recursive: true });
 
       // Write then rename: a crash mid-write must not leave a half image that
@@ -56,7 +60,7 @@ export function createLocalDriver(): StorageDriver {
 
     async get(key): Promise<StoredObject | null> {
       try {
-        const data = await readFile(pathFor(key));
+        const data = await readFile(pathFor(root, key));
         // Everything this driver stores is WebP; the caller sets the header.
         return { data, contentType: 'image/webp' };
       } catch (error) {
@@ -67,7 +71,7 @@ export function createLocalDriver(): StorageDriver {
 
     async remove(key) {
       try {
-        await unlink(pathFor(key));
+        await unlink(pathFor(root, key));
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
         throw error;

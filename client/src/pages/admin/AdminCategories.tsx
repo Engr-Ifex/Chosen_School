@@ -4,7 +4,22 @@ import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useAdminSession } from '../../components/admin/SessionGate';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
-import { createCategory, deleteCategory, fetchCategories, renameCategory, type CategoryItem } from '../../lib/admin-api';
+import { createCategory, deleteCategory, fetchCategories, renameCategory, type CategoryItem, type CategoryScope } from '../../lib/admin-api';
+
+const COPY: Record<CategoryScope, { title: string; back: string; backLabel: string; examples: string }> = {
+  announcement: {
+    title: 'News & events categories',
+    back: '/admin/news',
+    backLabel: 'news & events',
+    examples: 'For example: Resumption, Examinations, Holidays, PTA meetings.',
+  },
+  gallery: {
+    title: 'Gallery categories',
+    back: '/admin/gallery',
+    backLabel: 'the gallery',
+    examples: 'For example: Sports, Cultural day, Graduation, Classroom.',
+  },
+};
 
 /**
  * News & events categories — FR-027, API_SPEC §4.9, ADR-024.
@@ -13,7 +28,8 @@ import { createCategory, deleteCategory, fetchCategories, renameCategory, type C
  * nothing is pre-filled. A category in use cannot be deleted — the server
  * answers 409 with how many items use it, and that message is shown as is.
  */
-export default function AdminCategories() {
+export default function AdminCategories({ scope = 'announcement' }: { scope?: CategoryScope }) {
+  const copy = COPY[scope];
   const session = useAdminSession();
   const [items, setItems] = useState<CategoryItem[]>([]);
   const [name, setName] = useState('');
@@ -22,10 +38,10 @@ export default function AdminCategories() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const result = await fetchCategories();
+    const result = await fetchCategories(scope);
     if (result.ok) setItems(result.data.data);
     else setMessage({ tone: 'danger', text: result.message });
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     void load();
@@ -50,12 +66,12 @@ export default function AdminCategories() {
     <AdminLayout>
       <div className="max-w-2xl py-8">
         <p>
-          <Link to="/admin/news" className="text-sm font-medium text-brand underline hover:text-brand-hover">
-            ← Back to news &amp; events
+          <Link to={copy.back} className="text-sm font-medium text-brand underline hover:text-brand-hover">
+            ← Back to {copy.backLabel}
           </Link>
         </p>
-        <h1 className="mt-4 text-2xl font-semibold text-brand-dark">News &amp; events categories</h1>
-        <p className="mt-1 text-sm text-muted">For example: Resumption, Examinations, Holidays, PTA meetings. Use the names the school has agreed.</p>
+        <h1 className="mt-4 text-2xl font-semibold text-brand-dark">{copy.title}</h1>
+        <p className="mt-1 text-sm text-muted">{copy.examples} Use the names the school has agreed.</p>
 
         {session && (
           <form
@@ -63,7 +79,7 @@ export default function AdminCategories() {
             onSubmit={(event) => {
               event.preventDefault();
               if (!name.trim()) return;
-              void run(() => createCategory(name.trim(), session.csrfToken), `Added “${name.trim()}”.`).then((ok) => ok && setName(''));
+              void run(() => createCategory(name.trim(), session.csrfToken, scope), `Added “${name.trim()}”.`).then((ok) => ok && setName(''));
             }}
           >
             <div className="flex-1">

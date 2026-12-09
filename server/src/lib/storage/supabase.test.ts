@@ -8,7 +8,12 @@
  * V-04), because a fake cannot tell you a private bucket is really private.
  */
 
+import express from 'express';
+import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
+import { errorHandler } from '../../middleware/error.js';
+import { requestContext } from '../../middleware/request.js';
+import { createLogger } from '../../logger.js';
 import { createSupabaseDriver, StorageRequestError } from './supabase.js';
 
 const KEY = 'sb_secret_TEST_PLACEHOLDER_NOT_REAL';
@@ -21,6 +26,7 @@ function setup(response: Response | (() => Response)) {
     serviceKey: KEY,
     bucket: 'admissions-private',
     fetchImpl: fetchImpl as unknown as typeof fetch,
+    retryDelayMs: 0,
   });
   const call = (index = 0) => {
     const [url, init] = fetchImpl.mock.calls[index] as unknown as [string, RequestInit];
@@ -104,4 +110,56 @@ describe('createSupabaseDriver', () => {
       expect(fetchImpl).not.toHaveBeenCalled();
     },
   );
+
+  describe('transient failures', () => {
+    const sequence = (...responses: Array<Response | Error>) => {
+      const queue = [...responses];
+      return () => {
+        const next = queue.shift()!;
+        if (next instanceof Error) throw next;
+        return next;
+      };
+    };
+
+    it('retries once after a 544 and succeeds', async () => {
+      const respond = sequence(new Response('{}', { status: 544 }), new Response('{}', { status: 200 }));
+      const { driver, fetchImpl } = setup(respond);
+      await driver.put(objectKey, Buffer.from('x'), 'image/webp');
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    });
+
+    it('retries once after a network error', async () => {
+      const respond = sequence(new TypeError('fetch failed'), new Response(Buffer.from('webp'), { status: 200 }));
+      const { driver, fetchImpl } = setup(respond);
+      expect((await driver.get(objectKey))?.data.toString()).toBe('webp');
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives up after the second failure, reporting the status', async () => {
+      const respond = sequence(new Response('{}', { status: 544 }), new Response('{}', { status: 503 }));
+      const { driver, fetchImpl } = setup(respond);
+      const error = await driver.put(objectKey, Buffer.from('x'), 'image/webp').catch((caught: unknown) => caught);
+      expect((error as StorageRequestError).status).toBe(503);
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    });
+
+    it('never retries a 4xx', async () => {
+      const { driver, fetchImpl } = setup(() => new Response('{}', { status: 403 }));
+      await expect(driver.get(objectKey)).rejects.toBeInstanceOf(StorageRequestError);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    });
+
+    it('surfaces as 503 SERVICE_UNAVAILABLE with a retry message, not a generic 500', async () => {
+      const app = express();
+      app.use(requestContext(createLogger('error')));
+      app.get('/x', () => {
+        throw new StorageRequestError('upload', 544);
+      });
+      app.use(errorHandler(createLogger('error')));
+      const response = await request(app).get('/x');
+      expect(response.status).toBe(503);
+      expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE');
+      expect(response.body.error.message).toMatch(/try again/);
+    });
+  });
 });

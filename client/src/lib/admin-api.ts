@@ -524,14 +524,104 @@ export const unpublishAnnouncement = (id: string, csrfToken: string) =>
 export const deleteAnnouncement = (id: string, csrfToken: string) =>
   send<null>(`/admin/announcements/${encodeURIComponent(id)}`, 'DELETE', csrfToken);
 
-export const fetchCategories = () =>
-  send<{ data: CategoryItem[] }>('/admin/categories?scope=announcement', 'GET');
+export type CategoryScope = 'announcement' | 'gallery';
 
-export const createCategory = (name: string, csrfToken: string) =>
-  send<CategoryItem>('/admin/categories', 'POST', csrfToken, { scope: 'announcement', name });
+export const fetchCategories = (scope: CategoryScope = 'announcement') =>
+  send<{ data: CategoryItem[] }>(`/admin/categories?scope=${scope}`, 'GET');
+
+export const createCategory = (name: string, csrfToken: string, scope: CategoryScope = 'announcement') =>
+  send<CategoryItem>('/admin/categories', 'POST', csrfToken, { scope, name });
 
 export const renameCategory = (id: string, name: string, csrfToken: string) =>
   send<CategoryItem>(`/admin/categories/${encodeURIComponent(id)}`, 'PATCH', csrfToken, { name });
 
 export const deleteCategory = (id: string, csrfToken: string) =>
   send<null>(`/admin/categories/${encodeURIComponent(id)}`, 'DELETE', csrfToken);
+
+// ---------------------------------------------------------------------------
+// Gallery — API_SPEC §4.6, ADR-037
+// ---------------------------------------------------------------------------
+
+export interface AdminGalleryImage {
+  id: string;
+  /** Authenticated preview of the staged original. Same-origin, session cookie. */
+  previewUrl: string;
+  publicUrl: string | null;
+  width: number;
+  height: number;
+  bytes: number;
+  altText: string;
+  caption: string | null;
+  category: { id: string; name: string; slug: string } | null;
+  order: number;
+  isPublic: boolean;
+  publishedAt: string | null;
+  permissionConfirmedAt: string | null;
+  deletedAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminGalleryVideo {
+  id: string;
+  youtubeId: string;
+  title: string;
+  order: number;
+  isPublic: boolean;
+  publishedAt: string | null;
+}
+
+export const fetchGalleryImages = (trashed = false) =>
+  send<{ data: AdminGalleryImage[] }>(`/admin/gallery${trashed ? '?trashed=true' : ''}`, 'GET');
+
+/** Multipart upload; the browser sets the boundary, so no Content-Type here. */
+export async function uploadGalleryImage(
+  file: File,
+  fields: { altText: string; caption: string; categoryId: string },
+  csrfToken: string,
+): Promise<ApiResult<AdminGalleryImage>> {
+  const form = new FormData();
+  form.append('altText', fields.altText);
+  if (fields.caption) form.append('caption', fields.caption);
+  if (fields.categoryId) form.append('categoryId', fields.categoryId);
+  form.append('image', file);
+  try {
+    const response = await fetch(`${BASE}/admin/gallery`, { method: 'POST', headers: { 'X-CSRF-Token': csrfToken }, body: form });
+    return await readJson<AdminGalleryImage>(response);
+  } catch {
+    return { ok: false, status: 0, message: 'Could not reach the server.' };
+  }
+}
+
+const galleryPath = (id: string, suffix = '') => `/admin/gallery/${encodeURIComponent(id)}${suffix}`;
+
+export const updateGalleryImage = (id: string, input: { altText?: string; caption?: string; categoryId?: string }, csrf: string) =>
+  send<AdminGalleryImage>(galleryPath(id), 'PATCH', csrf, input);
+
+/** `permissionConfirmed` must be true: the server refuses to publish without it. */
+export const publishGalleryImage = (id: string, csrf: string) =>
+  send<AdminGalleryImage>(galleryPath(id, '/publish'), 'POST', csrf, { permissionConfirmed: true });
+
+export const unpublishGalleryImage = (id: string, csrf: string) =>
+  send<AdminGalleryImage>(galleryPath(id, '/unpublish'), 'POST', csrf);
+
+export const trashGalleryImage = (id: string, csrf: string) => send<AdminGalleryImage>(galleryPath(id), 'DELETE', csrf);
+
+export const restoreGalleryImage = (id: string, csrf: string) =>
+  send<AdminGalleryImage>(galleryPath(id, '/restore'), 'POST', csrf);
+
+export const deleteGalleryImagePermanently = (id: string, csrf: string) =>
+  send<null>(galleryPath(id, '/permanent'), 'DELETE', csrf, { confirm: id });
+
+export const reorderGallery = (ids: string[], csrf: string) =>
+  send<{ data: AdminGalleryImage[] }>('/admin/gallery/reorder', 'POST', csrf, { ids });
+
+export const fetchGalleryVideos = () => send<{ data: AdminGalleryVideo[] }>('/admin/gallery/videos', 'GET');
+
+export const addGalleryVideo = (url: string, title: string, csrf: string) =>
+  send<AdminGalleryVideo>('/admin/gallery/videos', 'POST', csrf, { url, title });
+
+export const updateGalleryVideo = (id: string, input: { title?: string; isPublic?: boolean; order?: number }, csrf: string) =>
+  send<AdminGalleryVideo>(`/admin/gallery/videos/${encodeURIComponent(id)}`, 'PATCH', csrf, input);
+
+export const deleteGalleryVideo = (id: string, csrf: string) =>
+  send<null>(`/admin/gallery/videos/${encodeURIComponent(id)}`, 'DELETE', csrf);

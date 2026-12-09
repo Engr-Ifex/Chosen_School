@@ -30,8 +30,7 @@ export default function Home() {
         </div>
 
         <p className="mt-10 text-sm text-muted">
-          The remaining pages — About, Academics, News &amp; Events, Gallery and Contact — are built
-          in later slices once the school supplies its content.
+          The About and Academics pages are added once the school supplies their content.
         </p>
       </div>
     </Container>

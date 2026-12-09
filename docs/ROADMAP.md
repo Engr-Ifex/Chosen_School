@@ -70,9 +70,11 @@ Every slice states the same eleven things:
 | S19 | School information content | S18 | No |
 | S20 | Accessibility, responsive, Stage 1 gate | S14, **S15**, S16–S19 | Yes |
 
-**Progress (22 Nov 2026):** S00–S06, S08–S13 and S16 complete. **S07** checks are folded into S14.
+**Progress (5 Dec 2026):** S00–S06, S08–S13, S16 and S17 complete. **S07** checks are folded into S14.
 **S14 in progress**: deployed; T3 passed at `TRUST_PROXY_HOPS=4`; T1 (Safari) is owner-run.
-**S15 deferred** (ADR-036). Next build slice: S17 (gallery), which needs **D-13** decided first.
+**S15 deferred** (ADR-036). Next build slice: **S18** (FAQs, testimonials, settings), which needs
+D-06 (testimonial name display) and D-07 (consent wording) from the school before the public
+testimonial form goes live.
 
 ---
 
@@ -863,6 +865,7 @@ E2E-09 and E2E-10 were covered at API level and by the DoD run.
 page exists in that form yet.
 
 ### S17 — Gallery
+**Status:** Complete — 5 December 2026
 **Outcome** — Approved photographs and YouTube links appear publicly; unpublished ones do not.
 **Covers** — FR-030, FR-031.
 **Depends on** — S08, S13 for real images.
@@ -875,6 +878,58 @@ page exists in that form yet.
 **Verify** — API-P05, API-A24, F-13, E2E-11.
 **Risks / rollback** — An image of a child published without consent. The approval step and the permission record are the control.
 **DoD** — Upload, publish, view publicly, unpublish, confirm removal.
+
+**Completion note (5 Dec 2026).** **D-13 decided by the owner: stage then publish (ADR-037).**
+Built:
+- `galleryitems`, with a staged private key, a public key while published, and
+  `permissionConfirmedAt`.
+- `galleryvideos`, storing the id only.
+- A second storage handle for the public bucket, plus a local stand-in for development.
+- Admin upload, edit, publish (with the permission confirmation), unpublish, reorder, Trash,
+  restore and permanent delete; video add, show/hide and remove; gallery categories (reusing S16's
+  category screen).
+- A public **Gallery** page: a photo grid with alt text and intrinsic sizes, a keyboard viewer
+  (Esc, arrows, focus returned), and click-to-load YouTube.
+- CSP updated: `img-src https://*.supabase.co` and `frame-src https://www.youtube-nocookie.com`.
+
+**The DoD was performed against the real Supabase buckets**, with the built site served under the
+production headers (`vite preview`), the local database, and a synthetic 900×600 image:
+
+| Step | Private bucket `gallery-staging/` | Public bucket `gallery/` | Public URL of the photo |
+|---|---|---|---|
+| Uploaded, not published | 1 file | **0 files** | staged file via any public URL: `400` |
+| Published (permission box ticked) | 1 | 1 | `200 image/webp`. `/gallery` showed it from `*.supabase.co`, loaded under the CSP |
+| Unpublished | 1 | **0** | `/public/gallery` empty |
+| Trashed, then permanently deleted | **0** | **0** | — |
+
+"Publish now" stayed disabled until the permission box was ticked. The admin preview loaded only
+through the authenticated route. A video (YouTube's own sample) appeared as a plain placeholder,
+with **no YouTube reference in the page** until clicked, then loaded in the nocookie frame with no
+CSP errors. No horizontal scroll at 375 px on `/gallery` or the admin gallery.
+
+**Found and fixed while doing it:**
+- **Supabase returned `544` (upstream timeout) on the first upload** while the free project was
+  waking. The app answered a generic `500`, and the admission photo upload uses the same path. The
+  storage driver now retries once on network errors and 502/503/504/544, and a storage failure is
+  reported as `503` "Photo storage is temporarily unavailable… try again". Tested in
+  `lib/storage/supabase.test.ts`.
+- Adding "Gallery" made the public header overflow on a phone (413 px on a 375 px screen). The menu
+  now wraps.
+- The home page still said News & Events, Gallery and Contact were "built in later slices"; it now
+  mentions only About and Academics.
+
+**Verify:** API-P05, API-A24, F-13 (reworded for ADR-037), and the new API-A43 to A47
+(`routes/gallery.test.ts`, 13 tests, database, checking which files exist in the private and public
+folders); the link parser (`models/galleryvideo.test.ts`, 17); the page (`pages/Gallery.test.tsx`,
+4, including "nothing from YouTube before a click"). E2E-11 was covered at API level and by the DoD
+run.
+
+**Beyond the spec, stated:** permanent delete for gallery photos (ADR-037 explains why), and the
+publish-time permission confirmation (S17 "Risks" names it as the control).
+
+**Owner action:** before publishing a real photo of a child, the school must actually hold that
+permission. The checkbox records that the administrator confirmed it; it does not replace the
+consent itself (D-11, `SECURITY.md` §13.3).
 
 ### S18 — FAQs, testimonials, settings
 **Outcome** — The administrator manages FAQs, moderates testimonials, and edits school contact details.
@@ -974,6 +1029,6 @@ baseline and **D-02** gender values — ADR-031. **D-04** / Q13 editable school 
 | D-10 | Q6 — Atlas tier for Stage 2 | Stage 2 | School |
 | D-11 | L-01 to L-10 in `SECURITY.md` §13.3 | Stage 2 | School + counsel |
 | **D-12** | Backup destination: a second Supabase project, or a third bucket in the application project | S15 | You |
-| **D-13** | Gallery publication: stage-then-publish, or accept that upload is publication | S13 / S17 | You |
+| ~~D-13~~ | Gallery publication | **Resolved 5 Dec 2026: stage-then-publish (ADR-037)** | — |
 
 **None of these blocks S00.** The first that will matter is D-03, and only for real content at S04 — placeholders are acceptable until the Stage 1 demonstration.

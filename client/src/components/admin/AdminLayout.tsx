@@ -61,6 +61,12 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                 News &amp; events
               </Link>
               <Link
+                to="/admin/gallery"
+                className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
+              >
+                Gallery
+              </Link>
+              <Link
                 to="/admin/trash"
                 className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
               >

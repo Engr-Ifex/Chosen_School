@@ -19,7 +19,10 @@ export const AUDIT_ACTIONS = [
   'announcement.published',
   'announcement.unpublished',
   'announcement.deleted',
+  // S17 (ADR-037): publishing records the permission confirmation.
+  'gallery.image_published',
   'gallery.image_unpublished',
+  'gallery.image_deleted',
   'settings.updated',
 ] as const;
 

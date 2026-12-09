@@ -50,6 +50,7 @@
 | ADR-034 | Photographs included in bulk PDF export | Accepted |
 | ADR-035 | Local development uses its own database, never Atlas | Accepted |
 | ADR-036 | Go live without backups; S15 deferred (risk accepted) | Accepted |
+| ADR-037 | Gallery photos staged privately, copied out on publish (D-13) | Accepted |
 
 ---
 
@@ -634,7 +635,7 @@ or decisions the school must make. None can be closed by approving a document.
 | Q12 | Event time-of-day | Date-only is the approved interim model; adding a time is a product change |
 | Q15 | Testimonial name display | School preference |
 | **D-12** | Backup destination: second Supabase project, or a third bucket in the application project | Decides whether a compromised API can delete the backups of the data it just corrupted |
-| **D-13** | Gallery publication control | A public bucket serves every object in it, so "not public until published" needs the stage-then-publish design or must be weakened |
+| ~~D-13~~ | Gallery publication control | **Resolved 5 December 2026: ADR-037**, stage-then-publish |
 
 **Note on Q13.** Resolved by ADR-030. FR-003 is satisfied by a fixed set of named sections per
 page, editable in the dashboard but not addable, removable or reorderable. `settings` continues to
@@ -751,5 +752,38 @@ backup project) stays open until S15 resumes.
 
 **Revisit when:** the volume of real applications makes a loss unacceptable, before the first
 structural migration, or before Stage 2 (SG-02).
+
+---
+
+### ADR-037 — Gallery photos are staged privately, then copied out on publish (D-13, Option A)
+**Status:** Accepted · **Date:** 2026-12-05 · **Owner decision** · **Resolves:** D-13 · **Related:** ADR-032, ARCHITECTURE §8.4, THREAT_MODEL T-32
+
+**Context.** `gallery-public` is a public bucket: every object in it can be fetched by anyone with
+its URL. The approved rule, "an uploaded image is not public until an administrator publishes
+it", therefore cannot be enforced by a database flag alone (ARCHITECTURE §8.4).
+
+**Decision — Option A, stage then publish.**
+- A new gallery upload is validated and re-encoded exactly like an admission photograph (magic
+  bytes, ≤5 MB, WebP, metadata stripped). It is stored in the **private** bucket under
+  `gallery-staging/<uuid>.webp`. Nothing public exists yet.
+- **Publish** copies the object into `gallery-public` under a new UUID key and records that key.
+  It requires the administrator to confirm that the school has permission to publish the image.
+  The confirmation time is stored (`permissionConfirmedAt`) and written to the audit log.
+- **Unpublish** deletes the public copy and clears its key. The staged original stays, so the
+  photo can be published again.
+- **Move to Trash** unpublishes first. **Permanent delete** (Trash only) removes any public copy,
+  then the staged object, then the document, then writes the audit entry: the same order as
+  DATA_MODEL §4.6.
+- The admin screens preview staged images through an authenticated, `no-store` route, never a
+  public URL.
+
+**Consequences.** The approved control holds exactly: an unpublished image has no public object
+to fetch (T-32 closed). The cost is one copy per publish, two keys per published image, and a
+small amount of duplicate storage while an image is published. Permanent delete was added beyond
+API_SPEC §4.6, which lists only Trash and Restore, because a photo whose consent is withdrawn
+must be removable for good, and the free plan's 1 GB is finite.
+
+**Rejected:** Option B (upload straight to the public bucket). It is simpler, but an uploaded,
+unpublished photo of a child would be reachable by anyone holding its URL.
 
 ---

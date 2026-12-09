@@ -438,10 +438,10 @@ the reverse. The two are separate reviews and both are needed before Stage 2.
   object, or to ask Supabase to rotate a project-wide internal signing key. A leaked admission-photo
   URL stays valid until it expires, whatever else is done. This is why admission photographs are
   streamed through the API instead.
-- **A public bucket serves every object in it.** There is no per-object visibility switch. Until
-  D-13 is decided, an uploaded gallery image is reachable by URL even if the database says it is
-  unpublished. The key is a UUID, so the URL is not guessable — but "not guessable" is not
-  "not published".
+- **A public bucket serves every object in it.** There is no per-object visibility switch. **Resolved
+  by ADR-037 (D-13, Option A):** gallery uploads are staged in the private bucket, and a copy goes
+  into the public bucket only when an administrator publishes the image, after confirming the
+  school's permission. An unpublished image has no public object at all.
 - **Egress is metered, unlike the previous provider.** 5 GB per month on the free plan. Private
   photographs pass through the API, so each view is counted by Supabase *and* by Render. A
   deliberate or accidental download loop is now a cost and availability vector, not just a

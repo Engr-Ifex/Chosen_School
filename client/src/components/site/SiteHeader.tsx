@@ -24,7 +24,8 @@ export function SiteHeader() {
             </span>
           </Link>
 
-          <nav aria-label="Main" className="flex items-center gap-2">
+          {/* Wraps on a phone: five links do not fit in 375 px on one line. */}
+          <nav aria-label="Main" className="flex flex-wrap items-center gap-x-1 gap-y-2">
             <Link
               to="/"
               className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
@@ -36,6 +37,12 @@ export function SiteHeader() {
               className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
             >
               News &amp; Events
+            </Link>
+            <Link
+              to="/gallery"
+              className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
+            >
+              Gallery
             </Link>
             <Link
               to="/contact"

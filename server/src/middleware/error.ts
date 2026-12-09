@@ -7,6 +7,7 @@
  *   2. The server log receives the detail, tagged with the same request id.
  */
 
+import { StorageRequestError } from '../lib/storage/supabase.js';
 import type { NextFunction, Request, Response } from 'express';
 import { AppError, errorBody, type ErrorCode } from '../errors.js';
 import type { Logger } from '../logger.js';
@@ -39,6 +40,23 @@ export function errorHandler(logger: Logger) {
 
     if (err instanceof AppError) {
       res.status(err.status).json(errorBody(err.code, err.message, req.requestId, err.fields));
+      return;
+    }
+
+    // File storage was unreachable or timed out (e.g. Supabase waking a quiet
+    // free-tier project, HTTP 544). Say so plainly and invite a retry, rather
+    // than a generic failure; the details stay in the log.
+    if (err instanceof StorageRequestError) {
+      logger.warn('storage_unavailable', { requestId: req.requestId, status: err.status });
+      res
+        .status(503)
+        .json(
+          errorBody(
+            'SERVICE_UNAVAILABLE',
+            'Photo storage is temporarily unavailable. Please wait a moment and try again.',
+            req.requestId,
+          ),
+        );
       return;
     }
 

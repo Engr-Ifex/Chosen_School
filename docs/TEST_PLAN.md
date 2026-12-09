@@ -142,6 +142,11 @@ Each test runs against an in-memory MongoDB with the real Express app.
 | API-A40 | Publish / list without a session, and publish without the CSRF token | `401`, `401`, `403` |
 | API-A41 | `PATCH` sets `status`, or changes `kind` to `event` without dates | `422` both; body re-sanitised on update |
 | API-A42 | Delete a category that an item uses | `409` naming the usage count; unused category deletes with `204` |
+| API-A43 | Publish a gallery photo without, then with, `permissionConfirmed: true` | `422`, then `200`: a public copy is created and `permissionConfirmedAt` recorded in the document and the audit log; a second publish is `409` |
+| API-A44 | Admin preview of a staged photo | `401` without a session; `200` with `private, no-store` with one; never reachable through the public file route |
+| API-A45 | Trash a published photo, then restore it | The public copy is deleted on trash; it is restored unpublished |
+| API-A46 | Permanent delete of a gallery photo | Only from the Trash, only with `confirm` equal to the id; the staged file, any public copy and the document are removed, then an audit entry is written |
+| API-A47 | Add a YouTube link | Only the 11-character id is stored (no URL, no query string); the video starts hidden; a look-alike host is `422`; a duplicate is `409` |
 
 **Pass condition:** every row passes. Rows A01–A06, A16–A18 and A23 are release-blocking
 individually — each corresponds to a privacy or integrity failure, not a cosmetic one.
@@ -281,7 +286,7 @@ frontend cannot function without CORS, the rewrite is not in effect.
 | F-10 | Unauthenticated `GET` of a private photo path | `401` |
 | F-11 | Unauthenticated fetch of a private object via the public URL form | `400`/`403`/`404` — never the file |
 | F-12 | Private photo URL constructed from the public gallery pattern | Refused; the two buckets are separate and only one is public |
-| F-13 | Gallery image unpublished | Object still exists but is not returned publicly |
+| F-13 | Gallery image unpublished | The public copy is deleted, and the staged original stays in the private bucket. The image is absent from `/public/gallery` and its old public URL no longer serves it (ADR-037) |
 | F-14 | Admission photo after permanent delete | Object removed from Supabase Storage |
 
 **Pass condition:** all pass. F-01, F-06, F-10, F-11 and F-14 are individually release-blocking.
@@ -418,7 +423,7 @@ that works is not the same as a system that is safe to use.
 | FR-017–FR-022 application admin | API-A06–A18, DB-07–DB-10, S-01–S-06 |
 | FR-023–FR-025 enquiries and visits | API-P13, API-P18–P20, API-A33–A38, E2E-15 |
 | FR-026–FR-029 announcements and events | API-P03/P04, API-A19–A22, API-A39–A42, E2E-09/10 |
-| FR-030–FR-031 gallery | API-P05, API-A24, F-01–F-14, E2E-11 |
+| FR-030–FR-031 gallery | API-P05, API-A24, API-A43–A47, F-01–F-14, E2E-11 |
 | FR-032–FR-033 testimonials | API-P06/P12, API-A23, E2E-12 |
 | FR-034–FR-035 contact and settings | API-A28, E2E-01 |
 | FR-036–FR-038 private data, abuse, accessibility | §7, §8, §11 |
