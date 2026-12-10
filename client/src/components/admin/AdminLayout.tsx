@@ -37,6 +37,12 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
             <nav aria-label="Admin" className="flex flex-wrap items-center gap-2">
               <Link
+                to="/admin"
+                className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
+              >
+                Dashboard
+              </Link>
+              <Link
                 to="/admin/applications"
                 className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
               >
@@ -77,6 +83,12 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                 className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
               >
                 Testimonials
+              </Link>
+              <Link
+                to="/admin/pages"
+                className="rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
+              >
+                School pages
               </Link>
               <Link
                 to="/admin/settings"

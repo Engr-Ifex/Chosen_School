@@ -27,7 +27,7 @@ import { assertCategory, categoryLookup, findCategoryBySlug } from './categories
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 const FIELDS = 'kind title categoryId body isUrgent status publishedAt expiresAt event createdAt updatedAt';
-const SCHOOL_UTC_OFFSET_MS = 60 * 60 * 1000;
+export const SCHOOL_UTC_OFFSET_MS = 60 * 60 * 1000;
 
 type Doc = Pick<
   AnnouncementShape,

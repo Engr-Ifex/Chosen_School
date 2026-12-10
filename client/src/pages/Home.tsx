@@ -29,9 +29,17 @@ export default function Home() {
           </Link>
         </div>
 
-        <p className="mt-10 text-sm text-muted">
-          The About and Academics pages are added once the school supplies their content.
-        </p>
+        <nav aria-label="Explore the school" className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-base">
+          <Link to="/about" className="font-medium text-brand underline hover:text-brand-hover">
+            About the school
+          </Link>
+          <Link to="/academics/primary" className="font-medium text-brand underline hover:text-brand-hover">
+            Primary School
+          </Link>
+          <Link to="/academics/secondary" className="font-medium text-brand underline hover:text-brand-hover">
+            Secondary School
+          </Link>
+        </nav>
       </div>
     </Container>
   );

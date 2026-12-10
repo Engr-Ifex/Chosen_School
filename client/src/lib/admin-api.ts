@@ -691,3 +691,31 @@ export interface AdminSettings {
 export const fetchAdminSettings = () => send<AdminSettings>('/admin/settings', 'GET');
 export const updateSettings = (input: Partial<Omit<AdminSettings, 'updatedAt'>>, csrf: string) =>
   send<AdminSettings>('/admin/settings', 'PATCH', csrf, input);
+
+// ---------------------------------------------------------------------------
+// School-information pages — API_SPEC §4.11
+// ---------------------------------------------------------------------------
+
+export interface AdminSchoolPage {
+  page: string;
+  sections: Array<{ key: string; body: string; updatedAt: string | null }>;
+  updatedAt: string | null;
+}
+
+export const fetchAdminSchoolPage = (page: string) => send<AdminSchoolPage>(`/admin/pages/${encodeURIComponent(page)}`, 'GET');
+export const updateSchoolPage = (page: string, sections: Array<{ key: string; body: string }>, csrf: string) =>
+  send<AdminSchoolPage>(`/admin/pages/${encodeURIComponent(page)}`, 'PATCH', csrf, { sections });
+
+// ---------------------------------------------------------------------------
+// Dashboard — API_SPEC §4.1
+// ---------------------------------------------------------------------------
+
+export interface DashboardSummary {
+  applications: { total: number; thisMonth: number };
+  enquiries: { new: number };
+  visitRequests: { needsFollowUp: number };
+  recentAnnouncements: Array<{ id: string; title: string; publishedAt: string | null }>;
+  upcomingEvents: Array<{ id: string; title: string; startDate: string | null; endDate: string | null }>;
+}
+
+export const fetchDashboard = () => send<DashboardSummary>('/admin/dashboard', 'GET');

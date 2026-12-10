@@ -12,6 +12,9 @@ import { hasContactDetails, SchoolContact, useSite } from './SchoolContact';
  */
 
 const LINKS = [
+  { to: '/about', label: 'About' },
+  { to: '/academics/primary', label: 'Primary' },
+  { to: '/academics/secondary', label: 'Secondary' },
   { to: '/admissions', label: 'Admissions' },
   { to: '/news', label: 'News & Events' },
   { to: '/gallery', label: 'Gallery' },

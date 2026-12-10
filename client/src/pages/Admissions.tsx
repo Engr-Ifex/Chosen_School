@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
+import { SchoolPageSections } from '../components/site/SchoolPageSections';
 import { Container } from '../components/ui/Container';
 import { Field } from '../components/ui/Field';
 import { Select } from '../components/ui/Select';
@@ -203,6 +204,11 @@ export default function Admissions() {
           Complete the form below to apply for a place at Chosen School. You do not need an account.
           Fields marked <span className="font-medium">(required)</span> must be completed.
         </p>
+
+        {/* Requirements and process, as the school supplies them (ADR-030). */}
+        <div className="mt-8 rounded-[var(--radius-card)] border border-line bg-surface p-6">
+          <SchoolPageSections page="admissions" compact />
+        </div>
 
         {optionsFailed && (
           <div

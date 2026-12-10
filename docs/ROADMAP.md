@@ -67,13 +67,21 @@ Every slice states the same eleven things:
 | S16 | Announcements and events | S06 | No |
 | S17 | Gallery | S08, S13 | Partly |
 | S18 | FAQs, testimonials, settings | S06 | No — **done** |
-| S19 | School information content | S18 | No |
-| S20 | Accessibility, responsive, Stage 1 gate | S14, **S15**, S16–S19 | Yes |
+| S19 | School information content | S18 | No — **done** |
+| S20 | Accessibility, responsive, Stage 1 gate | S14, **S15**, S16–S19, **S21** | Yes |
+| S21 | Admin dashboard | S12, S16 | No — **done** |
 
-**Progress (9 Dec 2026):** S00–S06, S08–S13 and S16–S18 complete. **S07** checks are folded into S14.
+**Progress (10 Dec 2026):** S00–S06, S08–S13, S16–S19 and S21 complete. **S07** checks are folded into S14.
 **S14 in progress**: deployed; T3 passed at `TRUST_PROXY_HOPS=4`; T1 (Safari) is owner-run.
-**S15 deferred** (ADR-036). Next build slice: **S19** (school information content). The testimonial
-form is live with **draft** consent wording (ADR-038); the school should confirm it (D-07).
+**S15 deferred** (ADR-036). Next: **S20** (accessibility, responsive, Stage 1 gate). S20 depends on
+S15, so under ADR-036 its Stage 1 checklist cannot be fully met; the accessibility and responsive
+work can still be done. The testimonial form is live with **draft** consent wording (ADR-038); the
+school should confirm it (D-07).
+
+**Gap found and closed 10 December 2026:** the admin **dashboard** (FR-017, API_SPEC §4.1, DESIGN
+§6.2) was not assigned to any slice; S12 and S16 had deferred their dashboard pieces to it. It is now
+**S21**, numbered last so no existing slice is renumbered, and built before S20, which depends on
+it. **S21 is complete**; the next slice is **S20**.
 
 ---
 
@@ -84,7 +92,7 @@ yet."
 
 **Fully unblocked — no account, no credential, no spend:**
 
-S00 · S01 · S02 · S03 · S04 · S05 · S06 · S08 · S09 · S10 · S11 · S12 · S16 · S18 · S20 (local part)
+S00 · S01 · S02 · S03 · S04 · S05 · S06 · S08 · S09 · S10 · S11 · S12 · S16 · S18 · S21 · S20 (local part)
 
 These run against a local `mongod` and a local filesystem storage driver. That is the entire core
 product. If every provider account were delayed by a month, **S00–S12 would still be complete and
@@ -134,7 +142,7 @@ cost is that no admin work starts until the accounts exist.
 ```
 S00 → S01 → S02 → S03 → S04 → S06 → S08 → S13 → S14 → S15
                       ↘ S05 ↗        ↘ S09, S10, S11, S12
-                                        ↘ S16 → S17 → S18 → S19 → S20
+                                        ↘ S16 → S17 → S18 → S19 → S21 → S20
 
 S07 ══ parallel, as soon as accounts exist ══ feeds S14
 ```
@@ -988,10 +996,38 @@ at API level, and the new API-A48 to A51 (`routes/content.test.ts`, 15 tests, da
 **Risks / rollback** — Stored XSS through section bodies; editors mistaking an empty section for a bug. Sanitiser plus an explicit empty state.
 **DoD** — Edit one section, see it publicly, and confirm an untouched section shows the empty state.
 
+**Completed 10 December 2026.** No decision needed: ADR-030 fixes the structure.
+
+**Built differently from "Touches", stated:** no `scripts/seed-pages.ts`. A page's document is
+created on its first save, and reads always return the full key set with empty bodies, so there is
+no production seed step to forget (DATA_MODEL §13 "As built"). The key set is in
+`server/src/config/pages.ts` (there is no `constants/` folder); routes are `routes/public/pages.ts`
+and `routes/admin/pages.ts`. Public pages are `/about`, `/academics/primary`,
+`/academics/secondary`, and the requirements and process sections above the form on
+`/admissions`. The header gained About and an Academics menu (Primary, Secondary); the admin screen
+is "School pages".
+
+**DoD run** (local database, browser): the About mission was edited and saved; `/about` showed it,
+with history and vision showing "This information is not yet available". Switching page with
+unsaved changes asked before discarding them. The Academics menu opened, navigated to Secondary
+(five empty sections and an Apply link) and closed. Admissions showed both empty sections above the
+form. No horizontal scroll at 375 px on `/about` (menu open) or `/admin/pages`.
+
+**Not done here, for S20:** on a phone the header now wraps to three rows. DESIGN §3.1 asks for a
+menu button on small screens; that belongs with S20's responsive work.
+
+**Verify:** API-P16, API-P17, API-A29 to A32, the new API-A52, and T-09-style sanitising
+(`routes/pages.test.ts`, 8 tests, database); the pages and the menu (`pages/About.test.tsx`, 4).
+
+**Owner actions:**
+- **The school supplies the text** for each section. Until then the pages say so honestly.
+- **After deploying, run `npm run sync-indexes --workspace server`** against production once, for
+  the `pagecontents` unique index.
+
 ### S20 — Accessibility, responsive, Stage 1 gate
 **Outcome** — The site is usable by keyboard and screen reader, works on a phone, and meets the Stage 1 conditions.
 **Covers** — FR-005, FR-038, and the Stage 1 gate.
-**Depends on** — S14, **S15**, S16 to S19. S15 is required here because `SECURITY.md` §17 and `TEST_PLAN.md` §13 make a completed restore drill a Stage 1 condition.
+**Depends on** — S14, **S15**, S16 to S19, **S21** (the admin is not complete without its dashboard). S15 is required here because `SECURITY.md` §17 and `TEST_PLAN.md` §13 make a completed restore drill a Stage 1 condition.
 **Touches** — All pages; focus management, headings, labels, contrast, mobile tables.
 **Setup** — Deployed environment.
 **AI work** — Accessibility pass, responsive fixes, run the full Stage 1 checklist.
@@ -1001,6 +1037,59 @@ at API level, and the new API-A48 to A51 (`routes/content.test.ts`, 15 tests, da
 **Verify** — `TEST_PLAN.md` §11 and §13; DEP-01 to DEP-10.
 **Risks / rollback** — Claiming accessibility from a clean scan. Record residual issues instead.
 **DoD** — Stage 1 acceptance checklist signed off with evidence.
+
+### S21 — Admin dashboard
+*Added 10 December 2026: FR-017 had no slice. Numbered last to avoid renumbering; built before S20.*
+
+**Outcome** — After sign-in, the administrator lands on a summary: application totals, new
+enquiries, visit requests needing follow-up, recent announcements, upcoming events and quick links.
+**Covers** — FR-017; DESIGN §3.3 item 1 and §6.2.
+**Depends on** — S12 (enquiries, visit requests), S16 (announcements, events). Count definitions:
+Q10, approved 24 October 2026 (`DECISIONS.md`, as specified in `API_SPEC.md` §4.1).
+**Touches** — `services/dashboard.ts`, `routes/admin/dashboard.ts` (`GET /admin/dashboard`); a new
+`/admin` dashboard page, which becomes the post-sign-in landing page; the admin menu's first item.
+**Setup** — None.
+**AI work** — One endpoint returning the counts in API_SPEC §4.1 using the approved definitions:
+`applications.total` excludes trashed records; `enquiries.new` is `status = new` and not archived;
+`visitRequests.needsFollowUp` is `status ≠ responded`, not archived, `preferredDate` today or later.
+Recent announcements (published, not expired) and upcoming events (date today or later), a few
+each, titles and dates only. Cards link to the matching filtered list. Explicit projections; counts
+via `countDocuments` on indexed fields, no documents loaded to count them.
+**Owner action** — None. `applications.thisMonth` was confirmed by the owner on 10 December 2026:
+submitted in the current calendar month in school time (UTC+1), excluding trashed.
+**Approach** — "Today" and "this month" are computed in school time (UTC+1, no daylight saving), the
+same rule the date fields already use. No personal data on the dashboard: counts, titles and dates
+only, never an applicant's or parent's name.
+**Acceptance** — Each count matches its definition, including the edges (a trashed application, an
+archived enquiry, a responded visit, a visit dated yesterday); the endpoint is `401` without a
+session; empty states offer a next action rather than a zero card alone (DESIGN §6.2).
+**Verify** — API-A53 to API-A56 (database).
+**Risks / rollback** — A count silently disagreeing with its list. Each card links to the filtered
+list it summarises, and the tests use the same edge records as the lists. A visit request whose
+preferred date passed without a response drops out of "needs follow-up" by the approved definition;
+the inbox still shows it. Read-only: nothing to roll back.
+**DoD** — Seed records on each side of every boundary, sign in, and confirm each card's number and
+link against the list it opens.
+
+**Completed 10 December 2026.** `applications.thisMonth` was approved by the owner before building.
+
+**DoD run** (local database, `seed:dev` synthetic records, browser): sign-in landed on `/admin`.
+Applications 20 with 10 this month, new enquiries 1, visit requests needing follow-up 0, each
+matching the list it links to, queried separately. The one visit request was dated 28 November, so
+it was correctly not counted, and the card says past-dated requests are still in the list. "Open new
+enquiries" opened the inbox already filtered to New; a bogus `?status=` value was ignored. No
+horizontal scroll at 375 px. The boundaries themselves (trashed, archived, responded, yesterday and
+today in UTC+1, month start in UTC+1, expired and draft announcements, finished events) are in the
+database tests, with a fixed clock.
+
+**Verify:** API-A53 to API-A56 (`routes/dashboard.test.ts`, 6 tests, 5 database);
+`pages/admin/AdminDashboard.test.tsx` (3).
+
+**Changed elsewhere:** the inbox reads `?status=` to preselect its filter; the admin menu starts with
+Dashboard; `SCHOOL_UTC_OFFSET_MS` is exported from `services/announcements.ts` so the dashboard uses
+the same school-day rule.
+
+**Owner action:** none. No new collection or index; nothing to run on production.
 
 ---
 

@@ -3,6 +3,8 @@ import { SiteLayout } from './components/site/SiteLayout';
 import { Container } from './components/ui/Container';
 import { SessionGate } from './components/admin/SessionGate';
 import Admissions from './pages/Admissions';
+import About from './pages/About';
+import Academics from './pages/Academics';
 import Contact from './pages/Contact';
 import Faqs from './pages/Faqs';
 import Testimonials from './pages/Testimonials';
@@ -13,7 +15,9 @@ import AdminApplications from './pages/admin/AdminApplications';
 import AdminAnnouncementEditor from './pages/admin/AdminAnnouncementEditor';
 import AdminAnnouncements from './pages/admin/AdminAnnouncements';
 import AdminCategories from './pages/admin/AdminCategories';
+import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminFaqs from './pages/admin/AdminFaqs';
+import AdminSchoolPages from './pages/admin/AdminSchoolPages';
 import AdminSettings from './pages/admin/AdminSettings';
 import AdminTestimonials from './pages/admin/AdminTestimonials';
 import AdminGallery from './pages/admin/AdminGallery';
@@ -61,6 +65,9 @@ export default function App() {
 
         <Route element={<SiteLayout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/academics/primary" element={<Academics key="primary" section="primary" />} />
+          <Route path="/academics/secondary" element={<Academics key="secondary" section="secondary" />} />
           <Route path="/admissions" element={<Admissions />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/news" element={<News />} />
@@ -72,6 +79,7 @@ export default function App() {
         {/* Admin: sign-in is public, everything else sits behind the gate. */}
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route element={<SessionGate />}>
+          <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/applications" element={<AdminApplications />} />
           <Route path="/admin/applications/:id" element={<AdminApplicationDetail />} />
           <Route path="/admin/trash" element={<AdminTrash />} />
@@ -84,6 +92,7 @@ export default function App() {
           <Route path="/admin/faqs" element={<AdminFaqs />} />
           <Route path="/admin/testimonials" element={<AdminTestimonials />} />
           <Route path="/admin/settings" element={<AdminSettings />} />
+          <Route path="/admin/pages" element={<AdminSchoolPages />} />
           <Route path="/admin/enquiries" element={<AdminInbox key="enquiries" kind="enquiries" />} />
           <Route path="/admin/enquiries/:id" element={<AdminInboxDetail key="enquiries" kind="enquiries" />} />
           <Route path="/admin/visit-requests" element={<AdminInbox key="visit-requests" kind="visit-requests" />} />

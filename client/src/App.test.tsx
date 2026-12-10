@@ -11,6 +11,8 @@ vi.mock('./lib/api', () => ({
     currentSession: '2026/2027',
   }),
   submitApplication: vi.fn(),
+  // Requirements and process sections above the form (S19).
+  fetchSchoolPage: vi.fn().mockResolvedValue({ requirements: '', process: '' }),
   // The footer reads the school's contact details.
   fetchSite: vi.fn().mockResolvedValue(null),
 }));

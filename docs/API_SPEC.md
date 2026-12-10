@@ -298,6 +298,10 @@ available" state and never invents text.
 The key set is fixed in code (ADR-030). The client maps each key to a fixed layout slot and does
 not render a dynamic list. No personal data is returned.
 
+**As built (S19):** `200` with the full key set even on an empty database (nothing seeded).
+`Cache-Control: public, max-age=60`. Public routes: `/about`, `/academics/primary`,
+`/academics/secondary`; the `admissions` sections appear above the form on `/admissions`.
+
 ## 3. Authentication endpoints
 
 | Method | Path | Auth | Purpose |
@@ -358,11 +362,19 @@ administrator; there is no tenant or ownership check beyond "is authenticated".
 }
 ```
 
-**Count definitions are open (Q10).** The proposed definitions — `applications.total` excludes
-trashed records; `enquiries.new` is `status = 'new'` and not archived; `visitRequests.needsFollowUp`
-is `status != 'responded'`, not archived, with `preferredDate` today or later — must be approved
-before this endpoint is implemented. They are stated here so they are not invented silently in
-code.
+**Count definitions (Q10, approved 24 October 2026 — `DECISIONS.md`):** `applications.total`
+excludes trashed records; `enquiries.new` is `status = 'new'` and not archived;
+`visitRequests.needsFollowUp` is `status != 'responded'`, not archived, with `preferredDate` today or
+later. *(This paragraph said "open" until 10 December 2026, contradicting §7 and the decisions log.)*
+`applications.thisMonth` (approved by the owner 10 December 2026): applications submitted in the
+current calendar month in **school time (UTC+1)**, excluding trashed records.
+
+**As built (S21, 10 December 2026):** `recentAnnouncements` is up to 5 publicly visible announcements,
+newest first, as `{ id, title, publishedAt }`; `upcomingEvents` is up to 5 visible events whose end
+date is today or later (school time), soonest first, as `{ id, title, startDate, endDate }` — the
+same rule as the public events list. Nothing else from any record is returned: no names or contact
+details. `Cache-Control: private, no-store`. The admin lands on `/admin` (the dashboard) after
+sign-in; the enquiries card links to `/admin/enquiries?status=new`, which preselects that filter.
 
 ### 4.2 Applications
 
@@ -668,6 +680,12 @@ changed, not their values.
   identical to `T-09` in the threat model.
 - Each successful write records an audit entry.
 
+**As built (S19):** an unknown page is `404`. `PATCH` takes 1–10 sections; an unknown key
+(`sections.N.key`), a repeated key, an extra field, or an empty list is `422` and nothing is stored.
+The response is the admin view: `{ page, sections: [{ key, body, updatedAt }], updatedAt }`, where
+never-saved values are `""` / `null`. The audit entry is `page.updated` with the page and the keys
+saved. The admin screen is `/admin/pages` ("School pages").
+
 ---
 
 ## 5. Authorization matrix
@@ -725,13 +743,13 @@ Updated 24 October 2026 on approval. Resolved items are recorded in `DECISIONS.m
 | Q12 | Event time-of-day and time zone | **Partly open** — date-only is the approved interim model; a time is a product change |
 | Q13 | Admin editing of school information | **Resolved** — fixed structured fields (ADR-030); endpoints in §2.8 and §4.11 |
 | Q14 | Health information in bulk PDF export | **Resolved** — excluded (ADR-026) |
-| Q15 | Testimonial `authorName` displayed in full or abbreviated | **Open** — school preference |
+| Q15 | Testimonial `authorName` displayed in full or abbreviated | **Resolved** — the administrator sets the displayed name per item (ADR-038, 9 December 2026) |
 | Q16 | Session idle timeout | **Resolved** — 60 minutes sliding (ADR-027) |
 
 Three further items are not API-contract questions and do not block implementation of these
 routes: **Q1** (Vercel eligibility), **Q2** (proxy cold start) and **Q3** (keep-alive) are
 deployment-time verifications, addressed in `ROADMAP.md` S07 and S14.
 
-Only Q12 and Q15 remain open here. Both affect a single field's presentation, not the shape of an
+Only Q12 remains open here (Q15 was resolved by ADR-038). It affects a single field's presentation, not the shape of an
 endpoint, so neither blocks the slices that build them — but neither should be guessed silently
 either.

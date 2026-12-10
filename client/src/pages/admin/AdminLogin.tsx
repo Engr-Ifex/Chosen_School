@@ -39,7 +39,7 @@ export default function AdminLogin() {
     setError(result.message);
   }
 
-  if (signedIn) return <Navigate to="/admin/applications" replace />;
+  if (signedIn) return <Navigate to="/admin" replace />;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-page px-4">

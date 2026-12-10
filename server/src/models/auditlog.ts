@@ -24,6 +24,7 @@ export const AUDIT_ACTIONS = [
   'gallery.image_unpublished',
   'gallery.image_deleted',
   'settings.updated',
+  'page.updated',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

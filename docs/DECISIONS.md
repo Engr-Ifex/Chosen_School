@@ -614,7 +614,7 @@ free tier is acceptable for Stage 2.
 | Q5 | Backup destination | Supabase Storage backup project (ADR-032), subject to **D-12** |
 | Q8 | Backup retention | 30 daily + 12 monthly, subject to Q7 |
 | Q9 | PDF approach | `pdfkit`, server-side (ADR-021) |
-| Q10 | Dashboard count definitions | As specified in `API_SPEC.md` §4.1 |
+| Q10 | Dashboard count definitions | As specified in `API_SPEC.md` §4.1. `applications.thisMonth` added and approved by the owner 10 December 2026: submitted in the current calendar month in school time (UTC+1), excluding trashed |
 | Q11 | Archive vs Trash | Archive only for enquiries and visits; Trash is applications-only |
 | Q13 | Admin editing of school information | Fixed structured fields, Option A (ADR-030) |
 | Q14 | Health data in bulk PDF | Excluded (ADR-026) |

@@ -312,3 +312,17 @@ export const fetchTestimonialConsent = () => getJson<{ version: string; text: st
 export function submitTestimonial(body: { authorName: string; text: string; consentGiven: true }): Promise<FormResult> {
   return submitForm('/public/testimonials', body, 'testimonial');
 }
+
+// ---------------------------------------------------------------------------
+// School-information pages — API_SPEC §2.8, ADR-030
+// ---------------------------------------------------------------------------
+
+export type SchoolPageKey = 'about' | 'academics-primary' | 'academics-secondary' | 'admissions';
+
+/** Section key → sanitised HTML body; an empty string means not yet supplied. */
+export type SchoolPageContent = Record<string, string>;
+
+export async function fetchSchoolPage(page: SchoolPageKey): Promise<SchoolPageContent | null> {
+  const result = await getJson<{ sections: Array<{ key: string; body: string }> }>(`/public/pages/${page}`);
+  return result ? Object.fromEntries(result.sections.map((section) => [section.key, section.body])) : null;
+}

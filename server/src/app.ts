@@ -17,6 +17,8 @@ import { adminApplicationsRouter } from './routes/admin/applications.js';
 import { adminAnnouncementsRouter } from './routes/admin/announcements.js';
 import { adminGalleryRouter } from './routes/admin/gallery.js';
 import { adminContentRouter } from './routes/admin/content.js';
+import { adminDashboardRouter } from './routes/admin/dashboard.js';
+import { adminPagesRouter } from './routes/admin/pages.js';
 import { adminInboxRouter } from './routes/admin/inbox.js';
 import { authRouter } from './routes/auth.js';
 import { healthRouter, type HealthProbe } from './routes/health.js';
@@ -24,6 +26,7 @@ import { publicApplicationsRouter } from './routes/public/applications.js';
 import { publicAnnouncementsRouter } from './routes/public/announcements.js';
 import { publicGalleryRouter } from './routes/public/gallery.js';
 import { publicContentRouter } from './routes/public/content.js';
+import { publicPagesRouter } from './routes/public/pages.js';
 import { publicInboxRouter } from './routes/public/inbox.js';
 import { publicPlacementOptionsRouter } from './routes/public/placement-options.js';
 
@@ -115,6 +118,8 @@ export function createApp(options: AppOptions): Express {
     adminAnnouncementsRouter(),
     adminGalleryRouter(),
     adminContentRouter(),
+    adminPagesRouter(),
+    adminDashboardRouter(),
   );
   app.use('/api/v1/public', publicPlacementOptionsRouter());
   app.use('/api/v1/public', publicApplicationsRouter({ appOrigin }));
@@ -122,6 +127,7 @@ export function createApp(options: AppOptions): Express {
   app.use('/api/v1/public', publicAnnouncementsRouter());
   app.use('/api/v1/public', publicGalleryRouter());
   app.use('/api/v1/public', publicContentRouter({ appOrigin }));
+  app.use('/api/v1/public', publicPagesRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));

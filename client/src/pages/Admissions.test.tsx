@@ -17,6 +17,8 @@ import * as api from '../lib/api';
 vi.mock('../lib/api', () => ({
   fetchPlacementOptions: vi.fn(),
   submitApplication: vi.fn(),
+  // Requirements and process sections above the form (S19).
+  fetchSchoolPage: vi.fn().mockResolvedValue({ requirements: '', process: '' }),
 }));
 
 const OPTIONS: api.PlacementOptions = {

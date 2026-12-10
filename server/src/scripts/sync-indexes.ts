@@ -23,6 +23,7 @@ import { Enquiry } from '../models/enquiry.js';
 import { Faq } from '../models/faq.js';
 import { GalleryItem } from '../models/galleryitem.js';
 import { GalleryVideo } from '../models/galleryvideo.js';
+import { PageContent } from '../models/pagecontent.js';
 import { RateLimit } from '../models/ratelimit.js';
 import { Session } from '../models/session.js';
 import { Settings } from '../models/settings.js';
@@ -47,6 +48,7 @@ const models = [
   ['galleryvideos', GalleryVideo],
   ['faqs', Faq],
   ['testimonials', Testimonial],
+  ['pagecontents', PageContent],
 ] as const;
 
 async function main(): Promise<void> {

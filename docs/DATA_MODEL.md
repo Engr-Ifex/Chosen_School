@@ -603,6 +603,17 @@ school's phone number.
 **Why the keys are fixed in code:** the PRD forbids the administrator from changing page structure.
 A key set the school could edit would be exactly that.
 
+**As built (S19, 10 December 2026):**
+- **No seed step.** A page's document is created, with its complete empty key set, on the first
+  save. Reads always return the full key set in order, with `""` for anything not saved, so an empty
+  database shows the honest empty state and production needs nothing run except the index sync.
+- The key set lives in `server/src/config/pages.ts`. A `pre('validate')` hook refuses a document
+  whose keys are not exactly that set, in order.
+- A save updates only the sections it names, each through its own array filter, so two saves of
+  different sections cannot overwrite each other. `updatedBy` is the admin id.
+- A body that is empty after sanitising (e.g. `<p><br></p>`) is stored as `""`. Stored limit
+  20,000 characters after sanitising.
+
 **Deletion:** none. The documents are seeded once and edited, never removed.
 
 **Content responsibility:** an empty `body` means the school has not supplied that section. The
@@ -661,7 +672,7 @@ child's record.
 `auth.password.changed`, `application.permanently_deleted`, `announcement.published`,
 `announcement.unpublished`, `announcement.deleted` (S16), `gallery.image_published` (meta
 `permissionConfirmed: true`), `gallery.image_unpublished`, `gallery.image_deleted` (S17),
-`settings.updated`. Announcement entries record the id, plus `urgent` or `kind`/`wasPublished`, never the text.
+`settings.updated` (S18), `page.updated` (S19, meta `page` and the section keys saved, never the text). Announcement entries record the id, plus `urgent` or `kind`/`wasPublished`, never the text.
 
 **Indexes:** `{ at: -1 }`, `{ action: 1, at: -1 }`.
 
@@ -701,7 +712,7 @@ returning whole documents, so a new sensitive field added later is not exposed b
 | `faqs` | Yes | Hard delete | n/a |
 | `testimonials` | Reject/unpublish | Hard delete | Rejected: short period, **open** |
 | `sessions` | n/a | Hard delete / TTL | 12h max |
-| `pagecontents` | No | Never deleted — four seeded documents, edited in place | Retained for the life of the site |
+| `pagecontents` | No | Never deleted — at most four documents, created on first save and edited in place | Retained for the life of the site |
 | `auditlogs` | n/a | Not deletable by the admin | Proposed 12 months |
 
 **Nothing may be permanently deleted automatically until the school approves a retention

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
@@ -44,7 +44,12 @@ export default function AdminInbox({ kind }: { kind: InboxKind }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [query, setQuery] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
-  const [status, setStatus] = useState<InboxStatus | ''>('');
+  // `?status=new` (from a dashboard card) preselects the filter; anything else is ignored.
+  const [searchParams] = useSearchParams();
+  const initialStatus = searchParams.get('status');
+  const [status, setStatus] = useState<InboxStatus | ''>(
+    initialStatus && Object.hasOwn(INBOX_STATUS_LABELS, initialStatus) ? (initialStatus as InboxStatus) : '',
+  );
   const [archived, setArchived] = useState(false);
   const [page, setPage] = useState(1);
 

@@ -151,6 +151,11 @@ Each test runs against an in-memory MongoDB with the real Express app.
 | API-A49 | Create an FAQ with `<script>` in the answer | Sanitised; unpublished until published; publishing twice is `409` |
 | API-A50 | `PATCH /admin/settings` with partial contact details on an empty database | Saved; `/public/site` shows them only after saving; missing ones `null`; one audit entry |
 | API-A51 | Academic sessions: non-consecutive, duplicate, or `currentSession` not in the list | `422`; a valid change moves `/public/placement-options` `currentSession` |
+| API-A52 | `PATCH /admin/pages/about` with one section | Only that section changes; the public page shows it with the others still `""` in order; a later save of another section keeps it; one `page.updated` entry each |
+| API-A53 | `GET /admin/dashboard` with a trashed application | Excluded from `applications.total` and `thisMonth` (S21) |
+| API-A54 | Enquiries: `new`, `reviewed`, archived `new` | Only the unarchived `new` one counts in `enquiries.new` |
+| API-A55 | Visit requests: responded, archived, dated yesterday, dated today, dated next week | Only the unarchived, unresponded ones dated today or later count; "today" is school time (UTC+1) |
+| API-A56 | `GET /admin/dashboard` with no session | `401`; the body never contains a name or contact detail |
 
 **Pass condition:** every row passes. Rows A01–A06, A16–A18 and A23 are release-blocking
 individually — each corresponds to a privacy or integrity failure, not a cosmetic one.
@@ -422,7 +427,9 @@ that works is not the same as a system that is safe to use.
 | Requirement | Covered by |
 |---|---|
 | FR-001–FR-006 public pages | E2E-01, §11 |
+| FR-002–FR-003 school information | API-P16, API-P17, API-A29–A32, API-A52 |
 | FR-007–FR-013 admissions | API-P07–P15, E2E-02/03, §5 |
+| FR-017 dashboard summary | API-A53–A56 (S21) |
 | FR-014–FR-016 authentication | API-A01–A05, T1, §5 |
 | FR-017–FR-022 application admin | API-A06–A18, DB-07–DB-10, S-01–S-06 |
 | FR-023–FR-025 enquiries and visits | API-P13, API-P18–P20, API-A33–A38, E2E-15 |
