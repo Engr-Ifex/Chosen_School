@@ -109,10 +109,10 @@ export function RichTextEditor({ id, labelId, initialHtml, onChange, error, desc
           ¶
         </Tool>
         <Tool label="Bulleted list" command="insertUnorderedList" onRun={run}>
-          • List
+          Bulleted list
         </Tool>
         <Tool label="Numbered list" command="insertOrderedList" onRun={run}>
-          1. List
+          Numbered list
         </Tool>
         <button
           type="button"
@@ -123,7 +123,7 @@ export function RichTextEditor({ id, labelId, initialHtml, onChange, error, desc
           Link
         </button>
         <Tool label="Remove link" command="unlink" onRun={run}>
-          Unlink
+          Remove link
         </Tool>
       </div>
       <div

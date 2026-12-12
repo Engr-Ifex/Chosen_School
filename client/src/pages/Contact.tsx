@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Confirmation } from '../components/a11y/RouteAnnouncer';
 import { Button } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 import { Field } from '../components/ui/Field';
@@ -159,10 +160,10 @@ function InboxForm({
         <h2 id={headingId} className="text-xl font-semibold text-brand-dark">
           {heading}
         </h2>
-        <div role="status" className="mt-4 rounded-[var(--radius-card)] border border-success/30 bg-success-soft p-4">
+        <Confirmation className="mt-4 rounded-[var(--radius-card)] border border-success/30 bg-success-soft p-4">
           <p className="font-semibold text-success">{successHeading}</p>
           <p className="mt-1 text-base text-ink">{successMessage}</p>
-        </div>
+        </Confirmation>
         <p className="mt-4 text-sm text-muted">No automatic email or message is sent.</p>
       </section>
     );

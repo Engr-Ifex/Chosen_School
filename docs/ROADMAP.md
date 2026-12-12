@@ -68,14 +68,14 @@ Every slice states the same eleven things:
 | S17 | Gallery | S08, S13 | Partly |
 | S18 | FAQs, testimonials, settings | S06 | No — **done** |
 | S19 | School information content | S18 | No — **done** |
-| S20 | Accessibility, responsive, Stage 1 gate | S14, **S15**, S16–S19, **S21** | Yes |
+| S20 | Accessibility, responsive, Stage 1 gate | S14, **S15**, S16–S19, **S21** | Yes — accessibility and responsive **done**; Stage 1 **not met** |
 | S21 | Admin dashboard | S12, S16 | No — **done** |
 
-**Progress (10 Dec 2026):** S00–S06, S08–S13, S16–S19 and S21 complete. **S07** checks are folded into S14.
+**Progress (11 Dec 2026):** S00–S06, S08–S13, S16–S19 and S21 complete. **S07** checks are folded into S14.
 **S14 in progress**: deployed; T3 passed at `TRUST_PROXY_HOPS=4`; T1 (Safari) is owner-run.
-**S15 deferred** (ADR-036). Next: **S20** (accessibility, responsive, Stage 1 gate). S20 depends on
-S15, so under ADR-036 its Stage 1 checklist cannot be fully met; the accessibility and responsive
-work can still be done. The testimonial form is live with **draft** consent wording (ADR-038); the
+**S15 deferred** (ADR-036). **S20**: the accessibility and responsive work is done (11 Dec); the
+Stage 1 checklist was run and is **not met** — see the S20 note for what is open and whose it is.
+The admission form is now labelled a demonstration (ADR-039, condition 7). The testimonial form is live with **draft** consent wording (ADR-038); the
 school should confirm it (D-07).
 
 **Gap found and closed 10 December 2026:** the admin **dashboard** (FR-017, API_SPEC §4.1, DESIGN
@@ -1014,7 +1014,7 @@ unsaved changes asked before discarding them. The Academics menu opened, navigat
 form. No horizontal scroll at 375 px on `/about` (menu open) or `/admin/pages`.
 
 **Not done here, for S20:** on a phone the header now wraps to three rows. DESIGN §3.1 asks for a
-menu button on small screens; that belongs with S20's responsive work.
+menu button on small screens; that belongs with S20's responsive work. *Done in S20 (11 Dec 2026).*
 
 **Verify:** API-P16, API-P17, API-A29 to A32, the new API-A52, and T-09-style sanitising
 (`routes/pages.test.ts`, 8 tests, database); the pages and the menu (`pages/About.test.tsx`, 4).
@@ -1037,6 +1037,87 @@ menu button on small screens; that belongs with S20's responsive work.
 **Verify** — `TEST_PLAN.md` §11 and §13; DEP-01 to DEP-10.
 **Risks / rollback** — Claiming accessibility from a clean scan. Record residual issues instead.
 **DoD** — Stage 1 acceptance checklist signed off with evidence.
+
+**Status (11 Dec 2026): accessibility and responsive work done; Stage 1 not met.** Checked locally
+against the development servers with synthetic data, and the live site for the DEP checks.
+
+*Built:*
+- **Phone navigation.** Public header: below 768 px, logo, Apply and a **Menu** button that opens the
+  links as a list (DESIGN §3.1). Admin: below 1024 px, Sign out and a Menu button; the links are
+  labelled text in DESIGN §3.3's order. Both close on Escape (focus returns to the button), on an
+  outside click and on a page change; `aria-expanded` carries the state; the current page has
+  `aria-current` and an underline. **Deviation:** DESIGN §3.3 asks for a desktop sidebar; a top bar
+  with the same items is built.
+- **Skip link** to `<main>` on public and admin pages; the sign-in page gained its `<main>`.
+- **Page titles and focus after navigation** (`components/a11y/RouteAnnouncer.tsx`): each page sets
+  `<title>` from its `<h1>` and, after an in-app navigation, moves focus to it, so a screen reader
+  announces the new page. The first load leaves focus alone.
+- **Reduced motion:** a `prefers-reduced-motion` rule in `index.css` suppresses transitions and
+  animations site-wide.
+
+*Found and fixed:*
+| Finding | Where | Fix |
+|---|---|---|
+| axe **serious** `label-content-name-mismatch` (WCAG 2.5.3): visible "1. List" / "Unlink" not in the names "Numbered list" / "Remove link" | Rich-text toolbar (news, FAQs, school pages) | Visible text now matches the names |
+| axe moderate `heading-order`: item titles were `h3` under the `h1` | `/news` | `h2` |
+| A `<button>` inside a `<Link>` (invalid nesting, two tab stops for one action) | Home, Academics "Apply for admission" | The link is styled as a button (`buttonClasses`) |
+| Error summary links all read "This field is required." — a listener cannot tell which field | Admission form | Each link names its field: "First name: This field is required." |
+| After a successful submit the form, and the focused button, vanish; nothing announced | Admission, Contact (both forms), Testimonials | Focus moves to the confirmation |
+| Inline confirmations hide their trigger, dropping focus; the alertdialog was not announced | Admin delete / publish / unsaved-changes panels (5 screens) | `ConfirmPanel`: focus to the safe choice (Cancel / Keep editing); on cancel, back to the trigger |
+| The Apply link's name computed as "Applyfor admission" (space inside the hidden span) | Public header | Space moved outside the span |
+| The unhandled-error log wrote the raw path, record id included, though the request log redacts it | `server/src/middleware/error.ts` | `redactPath` (DEP-05) |
+
+*Verified:*
+- **axe-core 4.14.1** (new client **devDependency**: the WCAG rule engine for the TEST_PLAN §11 scan;
+  nothing in the stack checks these rules): **0 violations of any impact** on 42 page/width
+  combinations — every public page at 1280 and 375 px, every admin screen at 1280 px (list, detail
+  and editor pages included), the key admin screens at 375 px, and three pages at 768 px — after the
+  fixes above. Re-scanned with the phone menus open, a delete confirmation open, and the admission
+  form showing its error summary. How to run it: TEST_PLAN §11.
+- **Keyboard-only completion of the admission form at 375 px:** skip link → fields by Tab and typing,
+  gender and class by arrow keys, section radios by Space and arrows, Enter on a text field shows the
+  error summary with focus on it, a summary link moves focus to its field, Enter on Submit sends it,
+  and the record appears in the admin list.
+- **No horizontal scroll** at 320 px (WCAG reflow, stricter than 200% zoom) on the main public and
+  admin pages; none at 375 or 768 px on any scanned page.
+- Tests: `components/site/SiteHeader.test.tsx` (menu, Escape, focus after navigation, titles,
+  `aria-current`, Apply's name), additions to `pages/Admissions.test.tsx` (summary names, focus to
+  the confirmation), `server/src/middleware/error.test.ts` (redacted path, nothing leaked).
+
+*Residual issues — not claimed:*
+- **No screen reader was run.** Announcements were checked as ARIA roles and focus movement, not
+  heard. An NVDA (Windows) or VoiceOver (iPhone) pass by a person is still needed.
+- Reduced motion is written, not observed under the system setting. Contrast was checked by axe in
+  the default state only, not hover or focus states. Browser zoom itself was not used; reflow at
+  320 px stands in for it.
+- Not re-tested in S20: the gallery lightbox (focus handling from S17) and the rich-text editor with
+  assistive technology.
+- Chrome gives each segment of the native date-of-birth field its own Tab stop. That is browser
+  behaviour, but it surprises some keyboard users.
+
+*Stage 1 checklist (TEST_PLAN §13) — not met:*
+| # | Condition | Status |
+|---|---|---|
+| 1 | T1, T2, T3 on the real domains | T3 **pass**. T1 (Safari, iPhone) **not run** — owner. T2 (cold start) **not measured** |
+| 2 | §8 upload security | Automated tests from S05/S08/S13; not re-run against production in S20 |
+| 3 | B-01 to B-05, one restore drill | **Not met — waived by the owner, ADR-036** (no backups) |
+| 4 | E2E-01, 02, 04, 09, 11 | 01 and 02 verified locally in S20; 04, 09, 11 locally in S09, S16, S17. Not re-run on production |
+| 5 | Accessibility scan clean; mobile and tablet verified | **Met locally**, with the residual issues above |
+| 6 | No real child or parent data entered at any point | **Owner to confirm.** Before ADR-039 the live form invited real applications, so this may already be untrue; check the production list |
+| 7 | Admission submission disabled or labelled a demonstration | **Met (11 Dec 2026, ADR-039).** The admission page shows a "Demonstration only" notice above the form and beside Submit (tied to the button with `aria-describedby`); Home and Academics no longer invite online applications. Verified locally: axe clean at 1280 and 375 px; `pages/Admissions.test.tsx` fails if the notice goes. **Not yet deployed** |
+| 8 | All content sample or school-approved | School pages say "not yet available" rather than invent text; the testimonial consent wording is a draft (D-07). **Owner** |
+| 9 | School told in writing what Stage 1 does and does not do | **Owner** |
+
+*DEP-01 to DEP-10 (11 Dec 2026):* 01 secrets in the repository — **pass** (placeholders and docs
+only). 02 `.env` ignored — **pass**. 03 build — **pass**. 04 errors on the live site — **pass**
+(envelope and request id; no stack, path or query). 05 logs — **pass after the fix above**, reviewed
+in code; Render's log stream was not inspected. 06 headers on the live site — **pass** (HSTS with
+preload, CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`). 07 HTTPS — **pass** (Vercel 308).
+08 `robots.txt` — **pass**. 09 health — **pass** (`{"status":"ok"}`). 10 uptime monitor — **not
+configured** (I-08 deferred).
+
+**Owner actions:** deploy (condition 7 is met in code only until then); run T1; confirm
+conditions 6, 8 and 9; ideally a screen-reader pass by a person.
 
 ### S21 — Admin dashboard
 *Added 10 December 2026: FR-017 had no slice. Numbered last to avoid renumbering; built before S20.*

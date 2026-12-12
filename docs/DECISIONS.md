@@ -52,6 +52,7 @@
 | ADR-036 | Go live without backups; S15 deferred (risk accepted) | Accepted |
 | ADR-037 | Gallery photos staged privately, copied out on publish (D-13) | Accepted |
 | ADR-038 | Testimonials: draft consent wording now; display name set per item (D-07 interim, D-06) | Accepted |
+| ADR-039 | Admission form labelled a demonstration during Stage 1 | Accepted |
 
 ---
 
@@ -735,6 +736,9 @@ Render, the owner decided not to build backups for now and to accept real applic
 The choice was put as "test data only until backups exist" or "go live without backups". The owner
 chose the second.
 
+**Narrowed by ADR-039 (11 Dec 2026):** the admission form is now labelled a demonstration, so the
+site no longer invites real applications. The no-backups waiver below is unchanged.
+
 **Decision.** S15 is deferred indefinitely. Gate G3 is **waived by the owner**, not met. D-12 (the
 backup project) stays open until S15 resumes.
 
@@ -812,5 +816,30 @@ resolved as an editorial choice per item.
 **Also decided inside S18, recorded here:** testimonials received through other channels may be
 entered by the administrator only with an explicit confirmation that the author's permission was
 obtained (FR-033), stored as `source: 'admin'`, `consentVersion: 'admin-confirmed'`.
+
+---
+
+### ADR-039 — The admission form is labelled a demonstration during Stage 1
+**Status:** Accepted · **Date:** 2026-12-11 · **Owner decision** · **Resolves:** TEST_PLAN §13 condition 7 · **Related:** ADR-009, ADR-036
+
+**Context.** Stage 1 requires the admission form to be "either disabled or explicitly labelled a
+demonstration" (TEST_PLAN §13, ADR-009). The S20 checklist found it was neither. ADR-036 had chosen
+to accept real applications without backups, which conflicts with that condition. Asked to choose,
+the owner chose to label the form.
+
+**Decision.** The admission page shows a demonstration notice above the form and again beside the
+Submit button: the site is being tested, the form is not yet the school's official way to apply,
+real details about a child must not be entered, and parents should contact the school to apply. The
+form still submits, so the flow can be shown. The wording is one constant
+(`ADMISSION_DEMO_NOTICE`, `client/src/lib/messages.ts`).
+
+**Consequences.**
+- This **narrows ADR-036**: the site no longer invites real applications. ADR-036's no-backups
+  waiver stands; its "accept real applications anyway" no longer describes what the site asks for.
+- Anything submitted is still stored as normal; a parent may ignore the notice. Records already
+  received before the notice are not changed.
+- **Removing the notice is the switch to real applications** and must wait for the Stage 2 gate
+  (TEST_PLAN §14) or a new owner decision. It is a code change, not a setting, so it cannot be
+  switched off by accident.
 
 ---

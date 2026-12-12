@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
+import { ConfirmPanel } from '../../components/a11y/RouteAnnouncer';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { RichTextEditor } from '../../components/admin/RichTextEditor';
 import { useAdminSession } from '../../components/admin/SessionGate';
@@ -162,17 +163,17 @@ export default function AdminFaqs() {
                     <h2 className="mt-2 text-base font-semibold text-ink">{faq.question}</h2>
                     <div className="rich-text mt-1 text-sm text-ink" dangerouslySetInnerHTML={{ __html: faq.answer }} />
                     {confirming === faq.id ? (
-                      <div role="alertdialog" aria-label="Confirm delete" className="mt-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-3">
+                      <ConfirmPanel label="Confirm delete" className="mt-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-3">
                         <p className="text-sm text-ink">Delete this question permanently? It cannot be recovered.</p>
                         <div className="mt-2 flex gap-2">
                           <Button size="sm" variant="danger" onClick={() => void run(() => deleteFaq(faq.id, session.csrfToken), 'Deleted.').then(() => setConfirming(null))}>
                             Delete
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>
+                          <Button data-autofocus size="sm" variant="ghost" onClick={() => setConfirming(null)}>
                             Cancel
                           </Button>
                         </div>
-                      </div>
+                      </ConfirmPanel>
                     ) : (
                       <div className="mt-3 flex flex-wrap gap-2">
                         <Button
@@ -191,7 +192,7 @@ export default function AdminFaqs() {
                         <Button size="sm" variant="ghost" aria-label={`Move “${faq.question}” down`} disabled={index === items.length - 1} onClick={() => move(index, index + 1)}>
                           ↓
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setConfirming(faq.id)}>
+                        <Button data-confirm-trigger size="sm" variant="ghost" onClick={() => setConfirming(faq.id)}>
                           Delete
                         </Button>
                       </div>

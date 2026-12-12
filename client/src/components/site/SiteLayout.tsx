@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import { SkipLink } from '../a11y/RouteAnnouncer';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 
@@ -12,8 +13,9 @@ import { SiteHeader } from './SiteHeader';
 export function SiteLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-page">
+      <SkipLink />
       <SiteHeader />
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         <Outlet />
       </main>
       <SiteFooter />

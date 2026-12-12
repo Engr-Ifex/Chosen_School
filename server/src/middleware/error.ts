@@ -10,7 +10,7 @@
 import { StorageRequestError } from '../lib/storage/supabase.js';
 import type { NextFunction, Request, Response } from 'express';
 import { AppError, errorBody, type ErrorCode } from '../errors.js';
-import type { Logger } from '../logger.js';
+import { redactPath, type Logger } from '../logger.js';
 
 /** Unmatched route. Uses the same envelope so clients parse one shape. */
 export function notFoundHandler(req: Request, res: Response): void {
@@ -89,7 +89,9 @@ export function errorHandler(logger: Logger) {
     logger.error('unhandled_error', {
       requestId: req.requestId,
       method: req.method,
-      path: req.path,
+      // Redacted like the request log: a record id in the path says whose
+      // record was open (DEP-05; found in S20).
+      path: redactPath(req.path),
       error: err instanceof Error ? err.message : String(err),
       stack: err instanceof Error ? err.stack : undefined,
     });

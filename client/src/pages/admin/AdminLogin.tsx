@@ -42,7 +42,7 @@ export default function AdminLogin() {
   if (signedIn) return <Navigate to="/admin" replace />;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-page px-4">
+    <main className="flex min-h-screen items-center justify-center bg-page px-4">
       <Container size="prose">
         <div className="mx-auto max-w-md">
           <div className="mb-6 flex items-center gap-3">
@@ -118,6 +118,6 @@ export default function AdminLogin() {
           </p>
         </div>
       </Container>
-    </div>
+    </main>
   );
 }

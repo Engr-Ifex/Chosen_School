@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Button } from '../components/ui/Button';
+import { buttonClasses } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 
 /**
@@ -19,13 +19,13 @@ export default function Home() {
         <h1 className="mt-2 text-3xl font-semibold text-brand-dark">Primary &amp; Secondary</h1>
 
         <p className="mt-4 text-base text-ink">
-          Applications for admission are open. You can complete the application form online — no
-          account is needed.
+          This website is being tested. The online application form is a demonstration for now —
+          to apply for a place, contact the school.
         </p>
 
         <div className="mt-8">
-          <Link to="/admissions">
-            <Button>Apply for admission</Button>
+          <Link to="/admissions" className={buttonClasses()}>
+            Apply for admission
           </Link>
         </div>
 

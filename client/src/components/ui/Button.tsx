@@ -43,6 +43,15 @@ const SIZES: Record<ButtonSize, string> = {
   md: 'h-11 px-5 text-base',
 };
 
+/**
+ * Button styling for a link that navigates. A `<button>` inside a `<Link>`
+ * is invalid HTML (interactive content inside interactive content) and gives
+ * two tab stops for one action; style the link instead.
+ */
+export function buttonClasses(variant: ButtonVariant = 'primary', size: ButtonSize = 'md'): string {
+  return `${BASE} ${VARIANTS[variant]} ${SIZES[size]}`;
+}
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ConfirmPanel } from '../../components/a11y/RouteAnnouncer';
 import { Link } from 'react-router-dom';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { RichTextEditor } from '../../components/admin/RichTextEditor';
@@ -107,7 +108,7 @@ export default function AdminSchoolPages() {
         </nav>
 
         {pendingPage && (
-          <div role="alertdialog" aria-label="Unsaved changes" className="mt-4 rounded-[var(--radius-card)] border border-warning/30 bg-warning-soft p-3">
+          <ConfirmPanel label="Unsaved changes" className="mt-4 rounded-[var(--radius-card)] border border-warning/30 bg-warning-soft p-3">
             <p className="text-sm text-ink">You have unsaved changes on this page. Discard them?</p>
             <div className="mt-2 flex gap-2">
               <Button
@@ -121,11 +122,11 @@ export default function AdminSchoolPages() {
               >
                 Discard changes
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setPendingPage(null)}>
+              <Button data-autofocus size="sm" variant="ghost" onClick={() => setPendingPage(null)}>
                 Keep editing
               </Button>
             </div>
-          </div>
+          </ConfirmPanel>
         )}
 
         <div aria-live="polite">

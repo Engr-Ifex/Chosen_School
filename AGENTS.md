@@ -7,7 +7,11 @@ Instructions for any AI agent working in this repository. Short by design — de
 ## 1. Repository state — read this first
 
 **Every MVP screen exists.** ROADMAP slices S00–S06, S08–S13, S16–S19 and S21 (admin dashboard,
-added 10 December 2026) are complete. Next is S20 (accessibility, responsive, Stage 1 gate). S07 is folded into S14.
+added 10 December 2026) are complete. S20's accessibility and responsive work is done (11 December
+2026); its Stage 1 checklist was run and is **not met** (ROADMAP S20 lists what is open and whose).
+The admission form is labelled **"Demonstration only"** (ADR-039); removing that notice is the
+switch to real applications and waits for the Stage 2 gate or a new owner decision.
+S07 is folded into S14.
 
 What exists, checked by inspection on 10 December 2026:
 
@@ -86,7 +90,7 @@ Verified on **28 October 2026**:
 | Install | `npm install` | 157 packages, 0 vulnerabilities |
 | Local database | `npm run dev:db` | Local `mongod` on `127.0.0.1:27017`, data in `server/.mongo-dev/` (ADR-035). Verified 22 November 2026 |
 | Development | `npm run dev` (client, `:5173`) · `npm run dev:server` (API) | API connects to `127.0.0.1` / `chosen_school_dev`, no remote connections. Verified 22 November 2026 |
-| Tests | `npm test` | 494 tests in 50 files — 311 pass, 183 skipped (database integration, opt-in). Re-run 10 December 2026 |
+| Tests | `npm test` | 500 tests in 52 files — 317 pass, 183 skipped (database integration, opt-in). Re-run 11 December 2026 |
 | Tests (with DB) | `RUN_DB_TESTS=1 npm test --workspace server` | 429 pass in 38 files — re-run 10 December 2026. Under load an inbox test once hit vitest's 5 s timeout; it passed alone and on re-run. mongodb-memory-server downloads the pinned 6.0.14 (~510 MB) on first run, to `~/.cache/mongodb-binaries` |
 | Admin account | `ADMIN_EMAIL=... npm run provision-admin:dev` (local) · `provision-admin` (production `.env`) | Creates or rotates the single admin; deletes all sessions on rotation. Piped input: the **whole** of stdin is the password |
 | Seed | `npm run seed:dev` (local) · `seed` (production `.env`, refuses) | 20 synthetic applications |

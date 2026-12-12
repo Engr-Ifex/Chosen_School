@@ -41,3 +41,16 @@ export const VISIT_REQUEST_SUCCESS_MESSAGE =
  */
 export const TESTIMONIAL_SUCCESS_MESSAGE =
   'Thank you. Your testimonial has been received. The school reviews every testimonial before deciding whether to publish it.';
+
+/**
+ * Stage 1 demonstration notice on the admission page — ADR-039, TEST_PLAN §13
+ * condition 7. Removing it is the switch to real applications: wait for the
+ * Stage 2 gate or a new owner decision.
+ */
+export const ADMISSION_DEMO_NOTICE = {
+  heading: 'Demonstration only',
+  body:
+    'This website is being tested. The form below is not yet the school’s official way to apply, ' +
+    'so please do not enter real details about a child.',
+  contact: 'To apply for a place, contact the school.',
+};

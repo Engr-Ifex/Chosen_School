@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ConfirmPanel } from '../../components/a11y/RouteAnnouncer';
 import { Link } from 'react-router-dom';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useAdminSession } from '../../components/admin/SessionGate';
@@ -215,7 +216,7 @@ function ImageCard({
                 <Button size="sm" variant="secondary" onClick={() => void run(() => restoreGalleryImage(image.id, csrf), 'Restored. It is not public.')}>
                   Restore
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => setConfirming('delete')}>
+                <Button data-confirm-trigger="delete" size="sm" variant="secondary" onClick={() => setConfirming('delete')}>
                   Delete permanently
                 </Button>
               </>
@@ -226,7 +227,7 @@ function ImageCard({
                     Unpublish
                   </Button>
                 ) : (
-                  <Button size="sm" onClick={() => setConfirming('publish')}>
+                  <Button data-confirm-trigger="publish" size="sm" onClick={() => setConfirming('publish')}>
                     Publish
                   </Button>
                 )}
@@ -248,7 +249,7 @@ function ImageCard({
         )}
 
         {confirming === 'publish' && (
-          <div role="alertdialog" aria-label="Confirm publishing" className="mt-3 rounded-[var(--radius-card)] border border-warning/30 bg-warning-soft p-3">
+          <ConfirmPanel label="Confirm publishing" trigger="publish" className="mt-3 rounded-[var(--radius-card)] border border-warning/30 bg-warning-soft p-3">
             <label className="flex items-start gap-2 text-sm text-ink">
               <input type="checkbox" className="mt-0.5" checked={permission} onChange={(event) => setPermission(event.target.checked)} />
               <span>The school has permission to publish this photo, including from the parents of any child who can be identified in it.</span>
@@ -261,25 +262,25 @@ function ImageCard({
               >
                 Publish now
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => { setConfirming(null); setPermission(false); }}>
+              <Button data-autofocus size="sm" variant="ghost" onClick={() => { setConfirming(null); setPermission(false); }}>
                 Cancel
               </Button>
             </div>
-          </div>
+          </ConfirmPanel>
         )}
 
         {confirming === 'delete' && (
-          <div role="alertdialog" aria-label="Confirm permanent delete" className="mt-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-3">
+          <ConfirmPanel label="Confirm permanent delete" trigger="delete" className="mt-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-3">
             <p className="text-sm text-ink">Delete this photo and its file for good? There are no backups, so it cannot be recovered.</p>
             <div className="mt-2 flex gap-2">
               <Button size="sm" variant="danger" onClick={() => void run(() => deleteGalleryImagePermanently(image.id, csrf), 'Deleted permanently.')}>
                 Delete permanently
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>
+              <Button data-autofocus size="sm" variant="ghost" onClick={() => setConfirming(null)}>
                 Cancel
               </Button>
             </div>
-          </div>
+          </ConfirmPanel>
         )}
       </div>
     </li>

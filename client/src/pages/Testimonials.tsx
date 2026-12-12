@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Confirmation } from '../components/a11y/RouteAnnouncer';
 import { Button } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 import { Field } from '../components/ui/Field';
@@ -52,10 +53,10 @@ function SubmitForm() {
 
   if (done) {
     return (
-      <div role="status" className="rounded-[var(--radius-card)] border border-success/30 bg-success-soft p-4">
+      <Confirmation className="rounded-[var(--radius-card)] border border-success/30 bg-success-soft p-4">
         <p className="font-semibold text-success">Testimonial received</p>
         <p className="mt-1 text-base text-ink">{TESTIMONIAL_SUCCESS_MESSAGE}</p>
-      </div>
+      </Confirmation>
     );
   }
 

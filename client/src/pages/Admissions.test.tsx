@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Admissions from './Admissions';
-import { SUBMISSION_SUCCESS_MESSAGE } from '../lib/messages';
+import { ADMISSION_DEMO_NOTICE, SUBMISSION_SUCCESS_MESSAGE } from '../lib/messages';
 import * as api from '../lib/api';
 
 /**
@@ -95,6 +95,8 @@ describe('Admissions form', () => {
       expect(screen.getByText(SUBMISSION_SUCCESS_MESSAGE)).toBeTruthy();
     });
     expect(screen.getByText(/return to homepage/i)).toBeTruthy();
+    // The form (and its focused button) is gone; focus moves to the confirmation.
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: /application received/i }));
   });
 
   it('does not claim success when the server rejects the submission (E2E-03)', async () => {
@@ -185,6 +187,11 @@ describe('Admissions form', () => {
       expect(screen.getByText(/please correct/i)).toBeTruthy();
     });
     expect(api.submitApplication).not.toHaveBeenCalled();
+    // Focus goes to the summary, and each link names its field (S20).
+    expect(document.activeElement?.textContent).toMatch(/please correct/i);
+    const link = screen.getByRole('link', { name: 'First name: This field is required.' });
+    expect(link.getAttribute('href')).toBe('#field-first-name');
+    expect(screen.getByRole('link', { name: "Parent's full name: This field is required." })).toBeTruthy();
   });
 
   it('disables the submit button while the request is in flight', async () => {
@@ -214,6 +221,18 @@ describe('Admissions form', () => {
       expect(screen.getByText(SUBMISSION_SUCCESS_MESSAGE)).toBeTruthy();
     });
   });
+  it('labels the form a demonstration, above it and at the submit button (ADR-039)', async () => {
+    renderPage();
+    await screen.findByLabelText(/surname \(required\)/i);
+
+    expect(screen.getByRole('heading', { name: ADMISSION_DEMO_NOTICE.heading })).toBeTruthy();
+    expect(screen.getByText(ADMISSION_DEMO_NOTICE.body, { exact: false })).toBeTruthy();
+    expect(screen.getByRole('link', { name: ADMISSION_DEMO_NOTICE.contact }).getAttribute('href')).toBe('/contact');
+    const submit = screen.getByRole('button', { name: /submit application/i });
+    expect(submit.getAttribute('aria-describedby')).toBe('demo-reminder');
+    expect(document.getElementById('demo-reminder')?.textContent).toMatch(/do not enter real details/i);
+  });
+
   it('does not ask the parent for an academic session', async () => {
     renderPage();
     await screen.findByLabelText(/surname \(required\)/i);

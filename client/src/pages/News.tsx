@@ -38,7 +38,7 @@ function Item({ item }: { item: PublicItem }) {
         {item.isUrgent && <StatusBadge tone="warning">Urgent</StatusBadge>}
         {item.category && <StatusBadge tone="neutral">{item.category.name}</StatusBadge>}
       </div>
-      <h3 className="mt-2 text-lg font-semibold text-brand-dark">{item.title}</h3>
+      <h2 className="mt-2 text-lg font-semibold text-brand-dark">{item.title}</h2>
       <p className="mt-1 text-sm text-muted">
         {item.event
           ? formatDayRange(item.event.startDate, item.event.endDate)

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SchoolPageSections } from '../components/site/SchoolPageSections';
-import { Button } from '../components/ui/Button';
+import { buttonClasses } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 
 /**
@@ -28,10 +28,13 @@ export default function Academics({ section }: { section: 'primary' | 'secondary
           <h2 id="apply-heading" className="text-xl font-semibold text-brand-dark">
             Apply for a place
           </h2>
-          <p className="mt-2 text-base text-ink">You can apply online. No account is needed.</p>
+          <p className="mt-2 text-base text-ink">
+            The online form is a demonstration while this website is being tested. To apply for a place, contact the
+            school.
+          </p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
-            <Link to="/admissions">
-              <Button>Apply for admission</Button>
+            <Link to="/admissions" className={buttonClasses()}>
+              Apply for admission
             </Link>
             <Link to={`/academics/${other}`} className="text-sm font-medium text-brand underline hover:text-brand-hover">
               See the {TITLES[other]}

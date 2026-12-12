@@ -1,3 +1,4 @@
+import { RouteAnnouncer } from './components/a11y/RouteAnnouncer';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { SiteLayout } from './components/site/SiteLayout';
 import { Container } from './components/ui/Container';
@@ -59,6 +60,7 @@ function NotFound() {
 export default function App() {
   return (
     <BrowserRouter>
+      <RouteAnnouncer />
       <Routes>
         {/* The specimen carries its own header and footer as examples. */}
         <Route path="/design" element={<DesignSystem />} />

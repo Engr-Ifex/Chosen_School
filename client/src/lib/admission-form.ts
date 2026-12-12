@@ -108,6 +108,35 @@ export const FIELD_PATHS: Record<string, string> = {
   healthInformation: 'healthInformation',
 };
 
+/**
+ * The field's name as the error summary says it. Each summary link must name
+ * its field: nine links all reading "This field is required." tell a
+ * screen-reader user nothing (WCAG 2.4.4, 3.3.1; found in S20). "Parent's"
+ * disambiguates the guardian fields from the student's.
+ */
+export const FIELD_NAMES: Record<string, string> = {
+  surname: 'Surname',
+  firstName: 'First name',
+  middleName: 'Middle name',
+  dateOfBirth: 'Date of birth',
+  gender: 'Gender',
+  religion: 'Religion',
+  ethnicity: 'Ethnicity',
+  stateOfOrigin: 'State of origin',
+  previousSchool: 'Previous school',
+  lastClassAttended: 'Last class attended',
+  guardianName: "Parent's full name",
+  homeAddress: 'Home address',
+  phone: 'Phone number',
+  email: 'Email address',
+  occupation: 'Occupation',
+  officeAddress: 'Office address',
+  section: 'School section',
+  classApplyingFor: 'Class applying for',
+  typedName: 'Signature (typed name)',
+  healthInformation: 'Health information',
+};
+
 /** The dotted API path for a form field, for looking up a server error. */
 export function pathFor(field: keyof AdmissionFormValues): string {
   return FIELD_PATHS[field] ?? String(field);

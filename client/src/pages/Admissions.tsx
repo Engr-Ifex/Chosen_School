@@ -10,13 +10,14 @@ import {
   EMPTY_FORM,
   REQUIRED_FIELDS,
   classesForSection,
+  FIELD_NAMES,
   fieldForPath,
   pathFor,
   toPayload,
   type AdmissionFormValues,
 } from '../lib/admission-form';
 import { fetchPlacementOptions, submitApplication, type FieldErrors, type PlacementOptions } from '../lib/api';
-import { SUBMISSION_SUCCESS_MESSAGE } from '../lib/messages';
+import { ADMISSION_DEMO_NOTICE, SUBMISSION_SUCCESS_MESSAGE } from '../lib/messages';
 
 /**
  * The admission form — docs/DESIGN.md §4.4, ROADMAP S04.
@@ -48,6 +49,14 @@ export default function Admissions() {
   const [loadingOptions, setLoadingOptions] = useState(true);
 
   const summaryRef = useRef<HTMLDivElement | null>(null);
+  const confirmationRef = useRef<HTMLHeadingElement | null>(null);
+
+  // The confirmation replaces the form, so the focused submit button vanishes
+  // and a screen reader would hear nothing. Move focus to the confirmation
+  // heading, which announces it (found in the S20 keyboard pass).
+  useEffect(() => {
+    if (submitted) confirmationRef.current?.focus();
+  }, [submitted]);
 
   /**
    * Reusable so the failure banner can offer a genuine retry rather than
@@ -175,7 +184,9 @@ export default function Admissions() {
             role="status"
             className="rounded-[var(--radius-card)] border border-success/30 bg-success-soft p-6"
           >
-            <h1 className="text-xl font-semibold text-success">Application received</h1>
+            <h1 ref={confirmationRef} tabIndex={-1} className="text-xl font-semibold text-success">
+              Application received
+            </h1>
             <p className="mt-2 text-base text-ink">{SUBMISSION_SUCCESS_MESSAGE}</p>
           </div>
 
@@ -200,8 +211,23 @@ export default function Admissions() {
     <Container size="prose">
       <div className="py-10">
         <h1 className="text-3xl font-semibold text-brand-dark">Apply for admission</h1>
+
+        {/* Stage 1: the form is labelled a demonstration (ADR-039). */}
+        <section aria-labelledby="demo-notice" className="mt-4">
+          <div className="rounded-[var(--radius-card)] border-2 border-warning bg-warning-soft p-4">
+            <h2 id="demo-notice" className="text-base font-semibold text-warning">
+              {ADMISSION_DEMO_NOTICE.heading}
+            </h2>
+            <p className="mt-1 text-sm text-ink">
+              {ADMISSION_DEMO_NOTICE.body}{' '}
+              <Link to="/contact" className="font-medium text-brand underline hover:text-brand-hover">
+                {ADMISSION_DEMO_NOTICE.contact}
+              </Link>
+            </p>
+          </div>
+        </section>
         <p className="mt-3 text-base text-ink">
-          Complete the form below to apply for a place at Chosen School. You do not need an account.
+          This is the school's admission form. You do not need an account.
           Fields marked <span className="font-medium">(required)</span> must be completed.
         </p>
 
@@ -245,7 +271,7 @@ export default function Admissions() {
                     <li key={path} className="text-sm text-ink">
                       {field ? (
                         <a href={`#${idFor(field)}`} className="underline">
-                          {message}
+                          {FIELD_NAMES[field] ?? field}: {message}
                         </a>
                       ) : (
                         message
@@ -505,7 +531,11 @@ export default function Admissions() {
           </fieldset>
 
           <div className="flex flex-wrap items-center gap-4 border-t border-line pt-6">
-            <Button type="submit" disabled={submitting || optionsFailed}>
+            {/* Repeated where the parent acts, and tied to the button for screen readers. */}
+            <p id="demo-reminder" className="w-full text-sm font-medium text-warning">
+              {ADMISSION_DEMO_NOTICE.heading}: please do not enter real details about a child.
+            </p>
+            <Button type="submit" aria-describedby="demo-reminder" disabled={submitting || optionsFailed}>
               {submitting ? 'Submitting…' : 'Submit application'}
             </Button>
             <p className="text-sm text-muted">

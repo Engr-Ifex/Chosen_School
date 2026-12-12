@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ConfirmPanel } from '../../components/a11y/RouteAnnouncer';
 import { Link } from 'react-router-dom';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useAdminSession } from '../../components/admin/SessionGate';
@@ -197,14 +198,14 @@ export default function AdminAnnouncements() {
                       </a>
                     )}
                     {session && confirmingId !== item.id && (
-                      <Button size="sm" variant="secondary" disabled={busy} onClick={() => setConfirmingId(item.id)}>
+                      <Button data-confirm-trigger size="sm" variant="secondary" disabled={busy} onClick={() => setConfirmingId(item.id)}>
                         Delete
                       </Button>
                     )}
                   </div>
 
                   {session && confirmingId === item.id && (
-                    <div role="alertdialog" aria-label="Confirm delete" className="mt-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-3">
+                    <ConfirmPanel label="Confirm delete" className="mt-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-3">
                       <p className="text-sm text-ink">
                         Delete <strong>{item.title}</strong> permanently? This cannot be undone.
                       </p>
@@ -212,11 +213,11 @@ export default function AdminAnnouncements() {
                         <Button size="sm" variant="danger" disabled={busy} onClick={() => void act(item.id, () => deleteAnnouncement(item.id, session.csrfToken), `Deleted “${item.title}”.`)}>
                           Delete permanently
                         </Button>
-                        <Button size="sm" variant="secondary" onClick={() => setConfirmingId(null)}>
+                        <Button data-autofocus size="sm" variant="secondary" onClick={() => setConfirmingId(null)}>
                           Cancel
                         </Button>
                       </div>
-                    </div>
+                    </ConfirmPanel>
                   )}
                 </li>
               );

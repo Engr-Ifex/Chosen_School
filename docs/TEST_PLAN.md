@@ -365,6 +365,17 @@ Per `DESIGN.md` §7 and §8.
 **Not claimed:** full WCAG conformance. The plan targets AA and records residual issues rather
 than declaring compliance.
 
+**How the scan is run (S20).** `axe-core` is a client devDependency. With `npm run dev` (and the
+API and local database) running, load `/@fs/<repo>/node_modules/axe-core/axe.min.js` into the page
+from the browser console and call `axe.run(document)`; for several pages and widths, load each in a
+same-origin iframe of the wanted width and run axe inside it. Sign in first for admin screens, and
+add synthetic content so lists, details and editors are not empty.
+
+**Results (11 December 2026):** 0 violations on 42 page/width combinations after fixes; keyboard-only
+admission completed at 375 px; no horizontal scroll at 320 px. Findings, fixes and the residual
+issues (no screen reader run; reduced motion and hover-state contrast not observed) are recorded in
+`ROADMAP.md` S20.
+
 ---
 
 ## 12. Deployment and operational checks

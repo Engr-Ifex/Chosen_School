@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ConfirmPanel } from '../../components/a11y/RouteAnnouncer';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useAdminSession } from '../../components/admin/SessionGate';
 import { Button } from '../../components/ui/Button';
@@ -108,24 +109,24 @@ function Card({ item, csrf, run }: { item: AdminTestimonial; csrf: string; run: 
           <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
             Edit
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
+          <Button data-confirm-trigger size="sm" variant="ghost" onClick={() => setConfirming(true)}>
             Delete
           </Button>
         </div>
       )}
 
       {confirming && (
-        <div role="alertdialog" aria-label="Confirm delete" className="mt-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-3">
+        <ConfirmPanel label="Confirm delete" className="mt-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-3">
           <p className="text-sm text-ink">Delete this testimonial permanently? It cannot be recovered.</p>
           <div className="mt-2 flex gap-2">
             <Button size="sm" variant="danger" onClick={() => void run(() => deleteTestimonial(item.id, csrf), 'Deleted.')}>
               Delete
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+            <Button data-autofocus size="sm" variant="ghost" onClick={() => setConfirming(false)}>
               Cancel
             </Button>
           </div>
-        </div>
+        </ConfirmPanel>
       )}
     </li>
   );
