@@ -6,6 +6,7 @@ import { Container } from '../components/ui/Container';
 import { Field } from '../components/ui/Field';
 import { Textarea } from '../components/ui/Textarea';
 import { fetchTestimonialConsent, fetchTestimonials, submitTestimonial, type FieldErrors } from '../lib/api';
+import { PageHeader } from '../components/site/PageHeader';
 import { TESTIMONIAL_SUCCESS_MESSAGE } from '../lib/messages';
 
 /**
@@ -132,9 +133,10 @@ export default function Testimonials() {
   }, [load]);
 
   return (
+    <>
+      <PageHeader eyebrow="Testimonials" title="What parents say" />
     <Container size="prose">
-      <div className="py-10">
-        <h1 className="text-3xl font-semibold text-brand-dark">What parents say</h1>
+      <div className="py-8 sm:py-14">
 
         {failed && (
           <div role="alert" className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-warning/30 bg-warning-soft p-4">
@@ -150,7 +152,7 @@ export default function Testimonials() {
           <ul className="mt-8 space-y-4">
             {items.map((item) => (
               <li key={item.id}>
-                <figure className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+                <figure className="rounded-[var(--radius-card)] border border-cream-line bg-surface shadow-[0_6px_24px_rgba(18,59,93,0.06)] p-5">
                   <blockquote className="whitespace-pre-line text-base text-ink">“{item.text}”</blockquote>
                   <figcaption className="mt-3 text-sm font-medium text-brand-dark">— {item.authorName}</figcaption>
                 </figure>
@@ -159,8 +161,8 @@ export default function Testimonials() {
           </ul>
         )}
 
-        <section aria-labelledby="share-heading" className="mt-12 rounded-[var(--radius-card)] border border-line bg-surface p-6">
-          <h2 id="share-heading" className="text-xl font-semibold text-brand-dark">
+        <section aria-labelledby="share-heading" className="mt-12 rounded-[var(--radius-card)] border border-cream-line bg-surface shadow-[0_6px_24px_rgba(18,59,93,0.06)] p-6 sm:p-8">
+          <h2 id="share-heading" className="text-xl font-extrabold text-brand-dark">
             Share your experience
           </h2>
           <p className="mt-2 text-sm text-ink">
@@ -172,5 +174,6 @@ export default function Testimonials() {
         </section>
       </div>
     </Container>
+    </>
   );
 }

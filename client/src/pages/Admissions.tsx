@@ -18,6 +18,7 @@ import {
 } from '../lib/admission-form';
 import { fetchPlacementOptions, submitApplication, type FieldErrors, type PlacementOptions } from '../lib/api';
 import { SUBMISSION_SUCCESS_MESSAGE } from '../lib/messages';
+import { PageHeader } from '../components/site/PageHeader';
 import { PrivacyLine } from './Privacy';
 
 /**
@@ -183,7 +184,7 @@ export default function Admissions() {
         <div className="py-16">
           <div
             role="status"
-            className="rounded-[var(--radius-card)] border border-success/30 bg-success-soft p-6"
+            className="rounded-[var(--radius-card)] border border-success/30 bg-success-soft p-6 sm:p-8"
           >
             <h1 ref={confirmationRef} tabIndex={-1} className="text-xl font-semibold text-success">
               Application received
@@ -209,17 +210,22 @@ export default function Admissions() {
   const errorList = Object.entries(errors);
 
   return (
+    <>
+      <PageHeader
+        eyebrow="Admissions"
+        title="Apply for admission"
+        intro={
+          <p>
+            This is the school's admission form. You do not need an account. Fields marked{' '}
+            <span className="font-bold">(required)</span> must be completed.
+          </p>
+        }
+      />
     <Container size="prose">
-      <div className="py-10">
-        <h1 className="text-3xl font-semibold text-brand-dark">Apply for admission</h1>
-
-        <p className="mt-3 text-base text-ink">
-          This is the school's admission form. You do not need an account.
-          Fields marked <span className="font-medium">(required)</span> must be completed.
-        </p>
+      <div className="py-8 sm:py-14">
 
         {/* Requirements and process, as the school supplies them (ADR-030). */}
-        <div className="mt-8 rounded-[var(--radius-card)] border border-line bg-surface p-6">
+        <div className="mt-8 rounded-[var(--radius-card)] border border-cream-line bg-surface shadow-[0_6px_24px_rgba(18,59,93,0.06)] p-6 sm:p-8">
           <SchoolPageSections page="admissions" compact />
         </div>
 
@@ -279,7 +285,7 @@ export default function Admissions() {
 
         <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-10">
           <fieldset className="space-y-5">
-            <legend className="text-lg font-semibold text-brand-dark">Student information</legend>
+            <legend className="text-lg font-extrabold text-brand-dark">Student information</legend>
 
             <Field
               id={idFor('surname')}
@@ -363,7 +369,7 @@ export default function Admissions() {
           </fieldset>
 
           <fieldset className="space-y-5">
-            <legend className="text-lg font-semibold text-brand-dark">
+            <legend className="text-lg font-extrabold text-brand-dark">
               Parent or guardian information
             </legend>
 
@@ -420,7 +426,7 @@ export default function Admissions() {
           </fieldset>
 
           <fieldset className="space-y-5">
-            <legend className="text-lg font-semibold text-brand-dark">School placement</legend>
+            <legend className="text-lg font-extrabold text-brand-dark">School placement</legend>
 
             <div className="flex flex-col gap-1.5">
               <span className="text-sm font-medium text-ink">Section (required)</span>
@@ -465,7 +471,7 @@ export default function Admissions() {
           </fieldset>
 
           <fieldset className="space-y-5">
-            <legend className="text-lg font-semibold text-brand-dark">
+            <legend className="text-lg font-extrabold text-brand-dark">
               Additional information
             </legend>
 
@@ -505,7 +511,7 @@ export default function Admissions() {
           </fieldset>
 
           <fieldset className="space-y-5">
-            <legend className="text-lg font-semibold text-brand-dark">Signature</legend>
+            <legend className="text-lg font-extrabold text-brand-dark">Signature</legend>
 
             <Field
               id={idFor('typedName')}
@@ -533,5 +539,6 @@ export default function Admissions() {
         </form>
       </div>
     </Container>
+    </>
   );
 }

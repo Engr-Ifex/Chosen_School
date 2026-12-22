@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
+import { PageHeader } from '../components/site/PageHeader';
 import { fetchGallery, type PublicGalleryImage, type PublicGalleryVideo } from '../lib/api';
 
 /**
@@ -137,10 +138,10 @@ export default function Gallery() {
   }, [load]);
 
   return (
+    <>
+      <PageHeader eyebrow="Gallery" title="Life at Chosen School" intro="Moments from life at Chosen School." />
     <Container>
-      <div className="py-10">
-        <h1 className="text-3xl font-semibold text-brand-dark">Gallery</h1>
-        <p className="mt-3 text-base text-ink">Moments from life at Chosen School.</p>
+      <div className="py-8 sm:py-14">
 
         {state === 'loading' && <p className="mt-8 text-muted">Loading…</p>}
         {state === 'error' && (
@@ -158,7 +159,7 @@ export default function Gallery() {
 
         {state === 'ready' && images.length > 0 && (
           <section aria-labelledby="photos-heading" className="mt-8">
-            <h2 id="photos-heading" className="text-xl font-semibold text-brand-dark">
+            <h2 id="photos-heading" className="text-xl font-extrabold text-brand-dark">
               Photos
             </h2>
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -183,7 +184,7 @@ export default function Gallery() {
 
         {state === 'ready' && videos.length > 0 && (
           <section aria-labelledby="videos-heading" className="mt-10">
-            <h2 id="videos-heading" className="text-xl font-semibold text-brand-dark">
+            <h2 id="videos-heading" className="text-xl font-extrabold text-brand-dark">
               Videos
             </h2>
             <ul className="mt-4 grid gap-4 md:grid-cols-2">
@@ -199,5 +200,6 @@ export default function Gallery() {
         {open !== null && images[open] && <Viewer images={images} index={open} onClose={() => setOpen(null)} onMove={setOpen} />}
       </div>
     </Container>
+    </>
   );
 }

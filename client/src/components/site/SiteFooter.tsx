@@ -21,7 +21,6 @@ const LINKS = [
   { to: '/testimonials', label: 'Testimonials' },
   { to: '/faqs', label: 'FAQs' },
   { to: '/contact', label: 'Contact' },
-  { to: '/privacy', label: 'Privacy' },
 ];
 
 export function SiteFooter() {
@@ -30,20 +29,27 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto bg-brand-dark text-white">
       <Container>
-        <div className="grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="flex items-start gap-3">
-            <Logo variant="reverse" height={44} alt="" />
-            <div className="leading-tight">
-              <p className="font-semibold">{site?.name ?? 'Chosen School'}</p>
-              <p className="text-sm text-white/70">Primary &amp; Secondary</p>
+        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr]">
+          <div className="flex flex-col gap-4">
+            <Logo variant="reverse" height={64} alt="" />
+            <div>
+              <p className="font-[family-name:var(--font-display)] text-xl font-black">{site?.name ?? 'Chosen School'}</p>
+              <p className="text-sm text-white/75">Primary &amp; Secondary · Our motto: Work and Pray.</p>
             </div>
+            <Link
+              to="/admissions"
+              className="inline-flex min-h-11 items-center self-start rounded-full bg-accent px-5 font-extrabold text-brand-dark hover:bg-[#e5ac47]"
+            >
+              Apply for admission
+            </Link>
           </div>
 
           <nav aria-label="Footer">
-            <ul className="grid grid-cols-2 gap-2 text-sm">
+            <h2 className="mb-3 text-sm font-extrabold tracking-[0.12em] text-white/75 uppercase">Explore</h2>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5">
               {LINKS.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="text-white underline-offset-2 hover:underline">
+                  <Link to={link.to} className="text-white underline-offset-4 hover:underline">
                     {link.label}
                   </Link>
                 </li>
@@ -52,12 +58,19 @@ export function SiteFooter() {
           </nav>
 
           <div>
+            <h2 className="mb-3 text-sm font-extrabold tracking-[0.12em] text-white/75 uppercase">Get in touch</h2>
             {site && hasContactDetails(site) ? (
               <SchoolContact site={site} tone="dark" />
             ) : (
-              <p className="text-sm text-white/70">School contact details are added once the school supplies them.</p>
+              <p className="text-sm text-white/75">School contact details are added once the school supplies them.</p>
             )}
           </div>
+        </div>
+        <div className="flex flex-wrap justify-between gap-3 border-t border-white/15 py-5 text-sm text-white/75">
+          <p>© {new Date().getFullYear()} {site?.name ?? 'Chosen School'}</p>
+          <Link to="/privacy" className="text-white/90 underline-offset-4 hover:underline">
+            Privacy notice
+          </Link>
         </div>
       </Container>
     </footer>

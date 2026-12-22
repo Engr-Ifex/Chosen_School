@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Container } from '../components/ui/Container';
+import { PageHeader } from '../components/site/PageHeader';
 import { hasContactDetails, SchoolContact, useSite } from '../components/site/SchoolContact';
 
 /**
@@ -14,7 +15,7 @@ export const PRIVACY_UPDATED = '21 December 2026';
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="text-xl font-semibold text-brand-dark">
+    <h2 id={id} className="text-xl font-extrabold text-brand-dark">
       {children}
     </h2>
   );
@@ -24,12 +25,12 @@ export default function Privacy() {
   const site = useSite();
 
   return (
+    <>
+      <PageHeader eyebrow="Your information" title="Privacy notice" intro={<p className="text-base text-muted">Last updated {PRIVACY_UPDATED}</p>} />
     <Container size="prose">
-      <div className="space-y-8 py-10 text-base text-ink">
+      <div className="space-y-8 py-10 text-base leading-relaxed text-ink sm:py-14">
         <div>
-          <h1 className="text-3xl font-semibold text-brand-dark">Privacy notice</h1>
-          <p className="mt-2 text-sm text-muted">Last updated {PRIVACY_UPDATED}</p>
-          <p className="mt-4">
+          <p>
             This notice explains what Chosen School does with the details you give us on this website. In short: we use
             them only for the reason you gave them, only the school can see them, and we delete them as soon as we have
             finished with them.
@@ -137,6 +138,7 @@ export default function Privacy() {
         </section>
       </div>
     </Container>
+    </>
   );
 }
 

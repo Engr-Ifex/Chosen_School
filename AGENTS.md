@@ -13,6 +13,9 @@ added 10 December 2026) are complete. S20's accessibility and responsive work is
 waived the Stage 2 gate with no backups. The public `/privacy` page promises deletion once used;
 archived enquiries and visit requests can now be permanently deleted (ADR-041). Primary classes now
 include Nursery 1 and 2 (ADR-042). The school's content loads with `load-content` (§5).
+**The public site was redesigned on 22 December 2026 (ADR-043, "Style A")**: self-hosted Nunito
+fonts, rounded cards, and labelled photo slots (`components/ui/PhotoSlot.tsx`) that wait for the
+school's own photographs.
 S07 is folded into S14.
 
 What exists, checked by inspection on 10 December 2026:

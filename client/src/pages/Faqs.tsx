@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
+import { PageHeader } from '../components/site/PageHeader';
 import { fetchFaqs } from '../lib/api';
 
 /**
@@ -26,9 +27,10 @@ export default function Faqs() {
   }, [load]);
 
   return (
+    <>
+      <PageHeader eyebrow="Help" title="Frequently asked questions" intro="Quick answers for parents and guardians. Still unsure? The school is happy to help." />
     <Container size="prose">
-      <div className="py-10">
-        <h1 className="text-3xl font-semibold text-brand-dark">Frequently asked questions</h1>
+      <div className="py-8 sm:py-14">
 
         {failed && (
           <div role="alert" className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-warning/30 bg-warning-soft p-4">
@@ -44,7 +46,7 @@ export default function Faqs() {
         )}
 
         {items && items.length > 0 && (
-          <div className="mt-8 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
+          <div className="mt-8 divide-y divide-cream-line rounded-[var(--radius-card)] border border-cream-line bg-surface shadow-[0_6px_24px_rgba(18,59,93,0.06)]">
             {items.map((item) => (
               <details key={item.id} className="group p-4">
                 <summary className="cursor-pointer list-none text-base font-semibold text-brand-dark marker:hidden">
@@ -56,12 +58,13 @@ export default function Faqs() {
                   </span>
                 </summary>
                 {/* Sanitised on the server against a strict allowlist before storage. */}
-                <div className="rich-text mt-3 text-base text-ink" dangerouslySetInnerHTML={{ __html: item.answer }} />
+                <div className="rich-text mt-3 text-[17px] text-[#33424d]" dangerouslySetInnerHTML={{ __html: item.answer }} />
               </details>
             ))}
           </div>
         )}
       </div>
     </Container>
+    </>
   );
 }

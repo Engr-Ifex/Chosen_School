@@ -8,6 +8,7 @@ import { Select } from '../components/ui/Select';
 import { Textarea } from '../components/ui/Textarea';
 import { hasContactDetails, SchoolContact, useSite } from '../components/site/SchoolContact';
 import { submitEnquiry, submitVisitRequest, type FieldErrors, type FormResult } from '../lib/api';
+import { PageHeader } from '../components/site/PageHeader';
 import { ENQUIRY_SUCCESS_MESSAGE, VISIT_REQUEST_SUCCESS_MESSAGE } from '../lib/messages';
 
 /**
@@ -157,8 +158,8 @@ function InboxForm({
 
   if (submitted) {
     return (
-      <section aria-labelledby={headingId} className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
-        <h2 id={headingId} className="text-xl font-semibold text-brand-dark">
+      <section aria-labelledby={headingId} className="rounded-[var(--radius-card)] border border-cream-line bg-surface shadow-[0_6px_24px_rgba(18,59,93,0.06)] p-6 sm:p-8">
+        <h2 id={headingId} className="text-xl font-extrabold text-brand-dark">
           {heading}
         </h2>
         <Confirmation className="mt-4 rounded-[var(--radius-card)] border border-success/30 bg-success-soft p-4">
@@ -173,8 +174,8 @@ function InboxForm({
   const errorList = Object.entries(errors);
 
   return (
-    <section aria-labelledby={headingId} className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
-      <h2 id={headingId} className="text-xl font-semibold text-brand-dark">
+    <section aria-labelledby={headingId} className="rounded-[var(--radius-card)] border border-cream-line bg-surface shadow-[0_6px_24px_rgba(18,59,93,0.06)] p-6 sm:p-8">
+      <h2 id={headingId} className="text-xl font-extrabold text-brand-dark">
         {heading}
       </h2>
       <p className="mt-2 text-sm text-ink">{intro}</p>
@@ -267,17 +268,18 @@ function InboxForm({
 export default function Contact() {
   const site = useSite();
   return (
+    <>
+      <PageHeader
+        eyebrow="Contact"
+        title="Contact the school"
+        intro="Send a question, or ask to visit the school. You do not need an account. The school reads every message and follows up personally."
+      />
     <Container>
-      <div className="py-10">
-        <h1 className="text-3xl font-semibold text-brand-dark">Contact the school</h1>
-        <p className="mt-3 max-w-3xl text-base text-ink">
-          Send a question, or ask to visit the school. You do not need an account. The school reads
-          every message and follows up personally.
-        </p>
+      <div className="py-8 sm:py-14">
 
         {site && hasContactDetails(site) && (
-          <section aria-labelledby="details-heading" className="mt-8 rounded-[var(--radius-card)] border border-line bg-surface p-6">
-            <h2 id="details-heading" className="text-xl font-semibold text-brand-dark">
+          <section aria-labelledby="details-heading" className="mt-8 rounded-[var(--radius-card)] border border-cream-line bg-surface shadow-[0_6px_24px_rgba(18,59,93,0.06)] p-6 sm:p-8">
+            <h2 id="details-heading" className="text-xl font-extrabold text-brand-dark">
               Reach the school directly
             </h2>
             <div className="mt-4 text-ink">
@@ -310,5 +312,6 @@ export default function Contact() {
         </div>
       </div>
     </Container>
+    </>
   );
 }

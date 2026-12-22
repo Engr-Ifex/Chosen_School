@@ -56,6 +56,7 @@
 | ADR-040 | Real applications accepted; privacy page; delete once used | Accepted |
 | ADR-041 | Enquiries and visit requests can be permanently deleted | Accepted |
 | ADR-042 | Class list confirmed; Nursery 1 and 2 added | Accepted |
+| ADR-043 | Public site redesign: Style A, warm and friendly | Accepted |
 
 ---
 
@@ -907,5 +908,34 @@ in `server/src/config/school.ts`.
 
 **Consequences.** Adding classes changes no stored record; existing applications keep their values.
 Academic session names are also supplied (2026/2027, current), so D-03 is closed.
+
+---
+
+### ADR-043 — Public site redesign: "Style A, warm and friendly"
+**Status:** Accepted · **Date:** 2026-12-22 · **Owner decision** · **Refines:** DESIGN.md §2 and §4.1 · **Related:** DESIGN.md §2.2 (brand, approved 2 Nov 2026)
+
+**Context.** The owner found the first build too plain and asked for a redesign that looks good,
+above all on phones. Two home-page styles were drawn on a design canvas
+(https://claude.ai/artifact/D1h56WeiaGKqtb4eb4JMrR); on 22 December 2026 the owner chose Style A.
+
+**Decision.**
+- Same brand colours (Royal Blue, Deep Navy, Warm Gold, Warm Cream); softer shapes: pill buttons,
+  large rounded cards (24–32 px), white cards on cream, a navy top bar and footer.
+- Type: **Nunito** (headings) and **Nunito Sans** (body), **self-hosted** from the
+  `@fontsource-variable` packages. Not Google's font servers: the CSP allows fonts from `'self'`
+  only, and the privacy page promises no third-party tracking.
+- Home page: split hero with a photo and an hours card, school facts, three stage cards (Early
+  Years, Primary, Secondary — DESIGN §4.1 had two), the proprietor's welcome, live news and
+  upcoming events, a gallery strip and an admissions band. Inner pages share a page header band.
+- **Photos are slots until the school supplies them**: a tinted box with a label, never a broken
+  image or an unlabelled stock picture. Stock images, if used, are recorded and replaced before
+  they are relied on (DESIGN §4.1).
+- The admin dashboard keeps its layout and gains only the new fonts and colours.
+
+- Small gold text darkens from `#9C6612` to `#8A5A0F` (DESIGN §2.4): the new gold labels sit on
+  Pale Gold, where the old shade measured 4.11:1.
+
+**Consequences.** Two client dependencies (fonts; a browser downloads only the scripts it needs,
+about 70 KB for both fonts in Latin). No CSP change.
 
 ---

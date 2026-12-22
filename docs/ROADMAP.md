@@ -76,6 +76,8 @@ Every slice states the same eleven things:
 **S15 deferred** (ADR-036). **S20**: the accessibility and responsive work is done (11 Dec); the
 Stage 1 checklist was run and is **not met** — see the S20 note for what is open and whose it is.
 **21 Dec 2026: the owner chose to go live with real applications (ADR-040, superseding ADR-039)**, with a privacy page and deletion once used (ADR-040, ADR-041), Nursery 1 and 2 added (ADR-042), and the school's content loadable with `load-content`. The Stage 2 gate is waived, not met. The testimonial form is live with **draft** consent wording (ADR-038); the
+
+**22 Dec 2026: public site redesign (ADR-043, "Style A, warm and friendly")**, chosen by the owner from two designs. Every public page restyled; the home page gained live news, events and gallery photos. Photo slots remain until the school supplies photographs. Verified locally: 72 client tests, axe clean at 360 and 1280 px, production build under the real CSP. **Not yet deployed.**
 school should confirm it (D-07).
 
 **Gap found and closed 10 December 2026:** the admin **dashboard** (FR-017, API_SPEC §4.1, DESIGN

@@ -40,7 +40,8 @@ describe('SiteHeader menu', () => {
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
     const menu = document.getElementById('mobile-menu')!;
-    expect(menu.querySelectorAll('a')).toHaveLength(7);
+    // Seven pages and the Apply button.
+    expect(menu.querySelectorAll('a')).toHaveLength(8);
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(document.getElementById('mobile-menu')).toBeNull();

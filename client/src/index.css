@@ -25,10 +25,12 @@
   --color-accent-soft: #f8ebd2; /* Pale Gold — soft highlights */
   /*
    * Gold for small text. #B77916 reaches only 3.45:1 on cream, which fails AA
-   * for body-sized text; this shade reaches 4.60:1. It is a darkened tint of
-   * the approved gold, not a new brand colour — see docs/DESIGN.md §2.4.
+   * for body-sized text. This shade reaches 5.60:1 on cream and 5.02:1 on
+   * Pale Gold (the Style A labels, ADR-043; the earlier #9C6612 gave only 4.11
+   * there). A darkened tint of the approved gold, not a new brand colour —
+   * see docs/DESIGN.md §2.4.
    */
-  --color-accent-ink: #9c6612;
+  --color-accent-ink: #8a5a0f;
 
   /* ---- Neutrals ----------------------------------------------------- */
   --color-page: #fff8ea; /* Warm Cream — page background */
@@ -53,8 +55,15 @@
   --color-info-soft: #eaf3fa;
 
   /* ---- Shape -------------------------------------------------------- */
-  --radius-card: 0.75rem;
-  --radius-control: 0.5rem;
+  --radius-card: 1.5rem; /* ADR-043: large, soft cards */
+  --radius-control: 0.75rem;
+
+  /* ---- Type (ADR-043) — self-hosted, see main.tsx ------------------- */
+  --font-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: 'Nunito Variable', 'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Hairline on cream, for borders between white cards and the page. */
+  --color-cream-line: #f1e3c7;
 }
 
 /*
@@ -69,9 +78,7 @@
   body {
     background-color: var(--color-page);
     color: var(--color-ink);
-    font-family:
-      ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-      sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
@@ -98,6 +105,12 @@
     }
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
   ::selection {
     background-color: var(--color-brand-soft);
     color: var(--color-brand-dark);
@@ -113,14 +126,17 @@
   .rich-text > * + * {
     margin-top: 0.75rem;
   }
+  .rich-text {
+    line-height: 1.7;
+  }
   .rich-text h2 {
-    font-size: 1.125rem;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 800;
     color: var(--color-brand-dark);
   }
   .rich-text h3 {
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.125rem;
+    font-weight: 800;
     color: var(--color-brand-dark);
   }
   .rich-text ul {

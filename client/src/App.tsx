@@ -46,7 +46,7 @@ function NotFound() {
   return (
     <Container size="prose">
       <div className="py-16">
-        <h1 className="text-2xl font-semibold text-brand-dark">Page not found</h1>
+        <h1 className="text-2xl font-black text-brand-dark">Page not found</h1>
         <p className="mt-2 text-base text-ink">The page you were looking for does not exist.</p>
         <p className="mt-6">
           <Link to="/" className="font-medium text-brand underline hover:text-brand-hover">

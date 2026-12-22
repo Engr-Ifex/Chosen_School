@@ -3,6 +3,7 @@ import { Button } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { fetchPublicItems, type PublicItem } from '../lib/api';
+import { PageHeader } from '../components/site/PageHeader';
 import { formatDay, formatDayRange } from '../lib/dates';
 
 /**
@@ -38,7 +39,7 @@ function Item({ item }: { item: PublicItem }) {
         {item.isUrgent && <StatusBadge tone="warning">Urgent</StatusBadge>}
         {item.category && <StatusBadge tone="neutral">{item.category.name}</StatusBadge>}
       </div>
-      <h2 className="mt-2 text-lg font-semibold text-brand-dark">{item.title}</h2>
+      <h2 className="mt-2 text-lg font-extrabold text-brand-dark">{item.title}</h2>
       <p className="mt-1 text-sm text-muted">
         {item.event
           ? formatDayRange(item.event.startDate, item.event.endDate)
@@ -47,7 +48,7 @@ function Item({ item }: { item: PublicItem }) {
             : null}
       </p>
       <div
-        className="rich-text mt-3 text-base text-ink"
+        className="rich-text mt-3 text-[17px] text-[#33424d]"
         // Sanitised on the server against a strict allowlist before storage.
         dangerouslySetInnerHTML={{ __html: item.body }}
       />
@@ -95,10 +96,10 @@ export default function News() {
   const current = TABS.find((entry) => entry.id === tab)!;
 
   return (
+    <>
+      <PageHeader eyebrow="What’s happening" title="News & Events" intro="Announcements and upcoming dates from Chosen School." />
     <Container size="prose">
-      <div className="py-10">
-        <h1 className="text-3xl font-semibold text-brand-dark">News &amp; Events</h1>
-        <p className="mt-3 text-base text-ink">Announcements and upcoming dates from Chosen School.</p>
+      <div className="py-8 sm:py-14">
 
         <div role="tablist" aria-label="News and events" className="mt-8 flex gap-2 border-b border-line" onKeyDown={onKeyDown}>
           {TABS.map((entry) => (
@@ -153,5 +154,6 @@ export default function News() {
         </div>
       </div>
     </Container>
+    </>
   );
 }

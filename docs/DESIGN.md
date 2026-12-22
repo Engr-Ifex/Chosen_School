@@ -29,6 +29,11 @@ Design a professional, trustworthy, accessible and responsive public website for
 
 ### 2.1 Approved direction
 
+> **Refined 22 December 2026 by ADR-043 ("Style A, warm and friendly").** Same colours; Nunito and
+> Nunito Sans (self-hosted); pill buttons and large rounded cards; photo slots until the school
+> supplies photographs. The home page has three stage cards (Early Years, Primary, Secondary).
+> Design canvas: https://claude.ai/artifact/D1h56WeiaGKqtb4eb4JMrR
+
 - Modern and professional.
 - Clean layouts and generous whitespace.
 - Restrained colours and strong typography.
@@ -66,7 +71,7 @@ token name, never a raw hex — a palette change is one edit, not a search.
 | `--color-brand-soft` | `#EAF3FA` | Light Blue — information panels |
 | `--color-accent` | `#D99A32` | Warm Gold — highlights, rules, accents |
 | `--color-accent-strong` | `#B77916` | Deep Gold — large gold text, rules |
-| `--color-accent-ink` | `#9C6612` | Gold **body-sized text** (derived, see below) |
+| `--color-accent-ink` | `#8A5A0F` | Gold **body-sized text** (derived, see below) |
 | `--color-accent-soft` | `#F8EBD2` | Pale Gold — soft highlights |
 | `--color-page` | `#FFF8EA` | Warm Cream — page background |
 | `--color-surface` | `#FFFFFF` | Cards, forms, content |
@@ -82,7 +87,9 @@ decoration: `success #166534`, `warning #C2410C`, `danger #B91C1C`, `info #1769A
 they are tints of the approved palette added because the palette alone cannot meet contrast:
 
 - `#B77916` reaches only **3.45:1** on cream, so it is unusable for body-sized gold text.
-  `#9C6612` reaches **4.60:1** and is used for text only.
+  `#8A5A0F` reaches **5.60:1** on cream and **5.02:1** on Pale Gold, and is used for text only.
+  (It was `#9C6612`, 4.60:1 on cream, until 22 December 2026: Style A puts gold labels on Pale
+  Gold, where that shade gave only 4.11:1. ADR-043.)
 - A border colour was not specified. `#DBE4EC` is a cool neutral that separates surfaces without
   competing with either blue or gold.
 
@@ -100,7 +107,8 @@ they are tints of the approved palette added because the palette alone cannot me
 | **Deep Navy on Warm Gold** | **4.76:1** | **Pass — the accent button** |
 | White on Deep Gold | 3.65:1 | **Fail** — large text only |
 | White on Warm Gold | 2.44:1 | **Fail** — never use |
-| Gold text (`accent-ink`) on cream | 4.60:1 | Pass |
+| Gold text (`accent-ink`) on cream | 5.60:1 | Pass |
+| Gold text (`accent-ink`) on Pale Gold | 5.02:1 | Pass (Style A labels, 22 Dec 2026) |
 
 **The gold button decision.** The brief offered two options: deep gold with white text, or warm gold
 with navy text. Measurement settles it — deep gold behind white is 3.65:1, below AA for normal-size

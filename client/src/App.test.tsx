@@ -15,6 +15,9 @@ vi.mock('./lib/api', () => ({
   fetchSchoolPage: vi.fn().mockResolvedValue({ requirements: '', process: '' }),
   // The footer reads the school's contact details.
   fetchSite: vi.fn().mockResolvedValue(null),
+  // The home page shows the latest news, events and gallery photos (ADR-043).
+  fetchPublicItems: vi.fn().mockResolvedValue({ data: [], total: 0, totalPages: 0 }),
+  fetchGallery: vi.fn().mockResolvedValue({ images: [], videos: [] }),
 }));
 
 beforeEach(() => {

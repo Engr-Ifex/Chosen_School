@@ -84,11 +84,11 @@ export function SchoolPageSections({
         const body = content[key] ?? '';
         return (
           <section key={key} aria-labelledby={`section-${page}-${key}`}>
-            <Heading id={`section-${page}-${key}`} className={compact ? 'text-lg font-semibold text-brand-dark' : 'text-2xl font-semibold text-brand-dark'}>
+            <Heading id={`section-${page}-${key}`} className={compact ? 'text-lg font-extrabold text-brand-dark' : 'text-2xl font-black text-brand-dark'}>
               {SECTION_HEADINGS[key]}
             </Heading>
             {body ? (
-              <div className="rich-text mt-3 text-base text-ink" dangerouslySetInnerHTML={{ __html: body }} />
+              <div className="rich-text mt-3 text-[17px] text-[#33424d]" dangerouslySetInnerHTML={{ __html: body }} />
             ) : (
               <p className="mt-2 text-sm italic text-muted">{NOT_YET_AVAILABLE}</p>
             )}

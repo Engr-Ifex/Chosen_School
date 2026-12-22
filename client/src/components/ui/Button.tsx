@@ -21,10 +21,10 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
  * drops opacity, but never removes the control from the layout.
  */
 export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger';
-export type ButtonSize = 'sm' | 'md';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium ' +
+  'inline-flex items-center justify-center gap-2 rounded-full font-bold ' +
   'transition-colors duration-150 select-none ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 ' +
   'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-inherit';
@@ -33,7 +33,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-white hover:bg-brand-hover active:bg-brand-dark',
   accent: 'bg-accent text-brand-dark hover:bg-[#e5ac47] active:bg-[#eab35a]',
   secondary:
-    'bg-surface text-brand-dark border border-line hover:bg-brand-soft active:bg-[#dcebf7]',
+    'bg-surface text-brand-dark border-2 border-brand-dark hover:bg-brand-soft active:bg-[#dcebf7]',
   ghost: 'bg-transparent text-brand-dark hover:bg-brand-soft active:bg-[#dcebf7]',
   danger: 'bg-danger text-white hover:bg-[#9f1717] active:bg-[#8a1414]',
 };
@@ -41,6 +41,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 const SIZES: Record<ButtonSize, string> = {
   sm: 'h-9 px-3 text-sm',
   md: 'h-11 px-5 text-base',
+  lg: 'min-h-14 px-7 text-[17px]',
 };
 
 /**

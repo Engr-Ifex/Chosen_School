@@ -14,7 +14,8 @@ import * as api from '../lib/api';
  * slots, the honest empty state, and the Academics menu.
  */
 
-vi.mock('../lib/api', () => ({ fetchSchoolPage: vi.fn() }));
+// fetchSite: the header's top bar shows the school's phone and email.
+vi.mock('../lib/api', () => ({ fetchSchoolPage: vi.fn(), fetchSite: vi.fn().mockResolvedValue(null) }));
 
 beforeEach(() => vi.mocked(api.fetchSchoolPage).mockReset());
 afterEach(cleanup);
@@ -56,11 +57,11 @@ describe('Academics menu', () => {
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('link', { name: 'Primary' }).getAttribute('href')).toBe('/academics/primary');
-    expect(screen.getByRole('link', { name: 'Secondary' }).getAttribute('href')).toBe('/academics/secondary');
+    expect(screen.getByRole('link', { name: 'Primary School' }).getAttribute('href')).toBe('/academics/primary');
+    expect(screen.getByRole('link', { name: 'Secondary School' }).getAttribute('href')).toBe('/academics/secondary');
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('link', { name: 'Primary' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Primary School' })).toBeNull();
   });
 });
