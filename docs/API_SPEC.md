@@ -473,8 +473,11 @@ record and list.
 `status` accepts only `new`, `reviewed`, `responded`. **No `confirmed` state exists** — see
 DATA_MODEL §6.
 
-Archive is not deletion, and there is no permanent-deletion path for enquiries or visit requests —
-settled as Q11. Trash, restore and permanent deletion apply to applications only (§4.3).
+Archive is not deletion. **Permanent deletion (ADR-041, 21 Dec 2026, superseding Q11):**
+`DELETE /admin/enquiries/:id/permanent` and `DELETE /admin/visit-requests/:id/permanent`, body
+`{ "confirm": "<id>" }` → `204`. `422` if `confirm` is missing or does not equal the id, `409` if
+the record is not archived, `404` if it does not exist. Writes an audit entry with the id only.
+There is no Trash for these records.
 
 **As built (S12, 22 November 2026):**
 - List query: `q` (name prefix, case-insensitive, or phone with 7+ digits), `status`,
@@ -739,8 +742,8 @@ Updated 24 October 2026 on approval. Resolved items are recorded in `DECISIONS.m
 | # | Item | Status |
 |---|---|---|
 | Q10 | Dashboard count definitions | **Resolved** — §4.1 of this document |
-| Q11 | Archive vs permanent deletion for enquiries/visits | **Resolved** — archive only; Trash is applications-only |
-| Q12 | Event time-of-day and time zone | **Partly open** — date-only is the approved interim model; a time is a product change |
+| Q11 | Archive vs permanent deletion for enquiries/visits | **Superseded by ADR-041** — archived records can be permanently deleted |
+| Q12 | Event time-of-day and time zone | **Resolved 21 Dec 2026** — dates alone (owner) |
 | Q13 | Admin editing of school information | **Resolved** — fixed structured fields (ADR-030); endpoints in §2.8 and §4.11 |
 | Q14 | Health information in bulk PDF export | **Resolved** — excluded (ADR-026) |
 | Q15 | Testimonial `authorName` displayed in full or abbreviated | **Resolved** — the administrator sets the displayed name per item (ADR-038, 9 December 2026) |

@@ -15,6 +15,7 @@ import { connectDatabase, disconnectDatabase } from '../db.js';
 import { hashPassword } from '../lib/password.js';
 import { createLogger } from '../logger.js';
 import { Admin } from '../models/admin.js';
+import { AuditLog } from '../models/auditlog.js';
 import { Enquiry } from '../models/enquiry.js';
 import { RateLimit } from '../models/ratelimit.js';
 import { Session } from '../models/session.js';
@@ -83,6 +84,7 @@ describe.skipIf(!run)('enquiries and visit requests', () => {
       Enquiry.deleteMany({}),
       VisitRequest.deleteMany({}),
       RateLimit.deleteMany({}),
+      AuditLog.deleteMany({}),
     ]);
     const hashed = await hashPassword(PASSWORD);
     await Admin.create({
@@ -267,13 +269,45 @@ describe.skipIf(!run)('enquiries and visit requests', () => {
       expect((await agent.get('/api/v1/admin/enquiries')).body.meta.total).toBe(1);
     });
 
-    it('has no delete route (API-A38, Q11)', async () => {
+    it('permanently deletes only an archived, confirmed record (API-A38, ADR-041)', async () => {
       const created = await submitEnquiry();
+      const id = created.body.id as string;
       const { agent, csrf } = await signedIn();
+      const url = `/api/v1/admin/enquiries/${id}/permanent`;
 
-      const response = await agent.delete(`/api/v1/admin/enquiries/${created.body.id}`).set('X-CSRF-Token', csrf);
-      expect(response.status).toBe(404);
+      // No plain DELETE route.
+      expect((await agent.delete(`/api/v1/admin/enquiries/${id}`).set('X-CSRF-Token', csrf)).status).toBe(404);
+      // Not archived yet.
+      expect((await agent.delete(url).set('X-CSRF-Token', csrf).send({ confirm: id })).status).toBe(409);
+      await agent.post(`/api/v1/admin/enquiries/${id}/archive`).set('X-CSRF-Token', csrf);
+      // Wrong or missing confirmation, missing CSRF, no session.
+      expect((await agent.delete(url).set('X-CSRF-Token', csrf).send({ confirm: '507f1f77bcf86cd799439011' })).status).toBe(422);
+      expect((await agent.delete(url).set('X-CSRF-Token', csrf).send({})).status).toBe(422);
+      expect((await agent.delete(url).send({ confirm: id })).status).toBe(403);
+      expect((await request(app()).delete(url).send({ confirm: id })).status).toBe(401);
       expect(await Enquiry.countDocuments()).toBe(1);
+
+      const deleted = await agent.delete(url).set('X-CSRF-Token', csrf).send({ confirm: id });
+      expect(deleted.status).toBe(204);
+      expect(await Enquiry.countDocuments()).toBe(0);
+      const audit = await AuditLog.find({ action: 'enquiry.permanently_deleted' }).lean();
+      expect(audit).toHaveLength(1);
+      expect(String(audit[0]?.targetId)).toBe(id);
+      expect(JSON.stringify(audit[0])).not.toMatch(/TEST-|example\.test|0803/);
+      // Gone: a second attempt is 404.
+      expect((await agent.delete(url).set('X-CSRF-Token', csrf).send({ confirm: id })).status).toBe(404);
+    });
+
+    it('permanently deletes an archived visit request', async () => {
+      const created = await request(app()).post('/api/v1/public/visit-requests').send(visitBody);
+      const id = created.body.id as string;
+      const { agent, csrf } = await signedIn();
+      await agent.post(`/api/v1/admin/visit-requests/${id}/archive`).set('X-CSRF-Token', csrf);
+
+      const deleted = await agent.delete(`/api/v1/admin/visit-requests/${id}/permanent`).set('X-CSRF-Token', csrf).send({ confirm: id });
+      expect(deleted.status).toBe(204);
+      expect(await VisitRequest.countDocuments()).toBe(0);
+      expect(await AuditLog.countDocuments({ action: 'visit_request.permanently_deleted' })).toBe(1);
     });
 
     it('lists visit requests soonest first, with date and time', async () => {

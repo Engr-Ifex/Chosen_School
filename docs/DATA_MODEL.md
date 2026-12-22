@@ -294,9 +294,10 @@ the query has 7+ digits. Unlike applications, there is no derived `search` field
 is not index-assisted. That is acceptable at the volume one school's inbox will see. Add a derived
 field if it ever becomes slow. Both inboxes use this rule.
 
-**Deletion:** archiving only. There is no Trash for enquiries — settled (Q11), not open. Trash,
-restore and permanent deletion apply to applications only. If the school later wants permanent
-deletion of enquiries, that is a scope addition requiring a new decision.
+**Deletion:** archive first, then permanent deletion of an archived record (ADR-041, 21 Dec 2026,
+superseding Q11's archive-only rule). Hard delete of the document, then an audit entry
+`enquiry.permanently_deleted` with the id only. There is no Trash: archive is the recoverable step.
+The same applies to `visitrequests` (`visit_request.permanently_deleted`).
 
 ---
 
@@ -672,7 +673,7 @@ child's record.
 `auth.password.changed`, `application.permanently_deleted`, `announcement.published`,
 `announcement.unpublished`, `announcement.deleted` (S16), `gallery.image_published` (meta
 `permissionConfirmed: true`), `gallery.image_unpublished`, `gallery.image_deleted` (S17),
-`settings.updated` (S18), `page.updated` (S19, meta `page` and the section keys saved, never the text). Announcement entries record the id, plus `urgent` or `kind`/`wasPublished`, never the text.
+`enquiry.permanently_deleted` and `visit_request.permanently_deleted` (ADR-041, id only), `settings.updated` (S18), `page.updated` (S19, meta `page` and the section keys saved, never the text). Announcement entries record the id, plus `urgent` or `kind`/`wasPublished`, never the text.
 
 **Indexes:** `{ at: -1 }`, `{ action: 1, at: -1 }`.
 
@@ -704,9 +705,9 @@ returning whole documents, so a new sensitive field added later is not exposed b
 
 | Collection | Trash? | Permanent deletion | Retention rule |
 |---|---|---|---|
-| `applications` | Yes | Admin-confirmed, removes photo + revisions + writes audit entry | **Open** — school must approve |
-| `enquiries` | No — archive only | Not in PRD | **Open** |
-| `visitrequests` | No — archive only | Not in PRD | **Open** |
+| `applications` | Yes | Admin-confirmed, removes photo + revisions + writes audit entry | Deleted once the admission decision is given (ADR-040) |
+| `enquiries` | No — archive, then delete | Admin-confirmed on an archived record + audit entry (ADR-041) | Deleted once dealt with (ADR-040) |
+| `visitrequests` | No — archive, then delete | Admin-confirmed on an archived record + audit entry (ADR-041) | Deleted once dealt with (ADR-040) |
 | `announcements` | Draft/unpublish | Hard delete | Retained for administrative reference after expiry |
 | `galleryitems` | Yes | Removes the Supabase object | **Open** |
 | `faqs` | Yes | Hard delete | n/a |

@@ -75,7 +75,7 @@ Every slice states the same eleven things:
 **S14 in progress**: deployed; T3 passed at `TRUST_PROXY_HOPS=4`; T1 (Safari) is owner-run.
 **S15 deferred** (ADR-036). **S20**: the accessibility and responsive work is done (11 Dec); the
 Stage 1 checklist was run and is **not met** — see the S20 note for what is open and whose it is.
-The admission form is now labelled a demonstration (ADR-039, condition 7). The testimonial form is live with **draft** consent wording (ADR-038); the
+**21 Dec 2026: the owner chose to go live with real applications (ADR-040, superseding ADR-039)**, with a privacy page and deletion once used (ADR-040, ADR-041), Nursery 1 and 2 added (ADR-042), and the school's content loadable with `load-content`. The Stage 2 gate is waived, not met. The testimonial form is live with **draft** consent wording (ADR-038); the
 school should confirm it (D-07).
 
 **Gap found and closed 10 December 2026:** the admin **dashboard** (FR-017, API_SPEC §4.1, DESIGN
@@ -306,7 +306,7 @@ each other. The number is the approved one and is unchanged; it should be watche
 `GET /public/placement-options` returned **503 until a settings document had been seeded** — so a
 parent on a fresh deployment saw "we could not load the list of classes" and an empty select. The
 approved class list is now fixed school configuration in `server/src/config/school.ts`: eight
-primary classes (PG, KG1, KG2, Basic 1–5) and six secondary (JSS1–JSS3, SS1–SS3), in the school's
+primary classes (PG, KG1, KG2, Basic 1–5; **Nursery 1 and 2 added after KG2 by ADR-042, 21 Dec 2026**) and six secondary (JSS1–JSS3, SS1–SS3), in the school's
 order. The endpoint no longer touches the database for classes, and validation reads the same
 constant, so the frontend and backend cannot disagree. **No seeding is required for the form to
 work.**
@@ -1104,7 +1104,7 @@ against the development servers with synthetic data, and the live site for the D
 | 4 | E2E-01, 02, 04, 09, 11 | 01 and 02 verified locally in S20; 04, 09, 11 locally in S09, S16, S17. Not re-run on production |
 | 5 | Accessibility scan clean; mobile and tablet verified | **Met locally**, with the residual issues above |
 | 6 | No real child or parent data entered at any point | **Owner to confirm.** Before ADR-039 the live form invited real applications, so this may already be untrue; check the production list |
-| 7 | Admission submission disabled or labelled a demonstration | **Met (11 Dec 2026, ADR-039).** The admission page shows a "Demonstration only" notice above the form and beside Submit (tied to the button with `aria-describedby`); Home and Academics no longer invite online applications. Verified locally: axe clean at 1280 and 375 px; `pages/Admissions.test.tsx` fails if the notice goes. **Not yet deployed** |
+| 7 | Admission submission disabled or labelled a demonstration | **Superseded 21 Dec 2026 by ADR-040**: the label is removed and real applications are accepted. Was: **Met (11 Dec 2026, ADR-039).** The admission page shows a "Demonstration only" notice above the form and beside Submit (tied to the button with `aria-describedby`); Home and Academics no longer invite online applications. Verified locally: axe clean at 1280 and 375 px; `pages/Admissions.test.tsx` fails if the notice goes. **Not yet deployed** |
 | 8 | All content sample or school-approved | School pages say "not yet available" rather than invent text; the testimonial consent wording is a draft (D-07). **Owner** |
 | 9 | School told in writing what Stage 1 does and does not do | **Owner** |
 

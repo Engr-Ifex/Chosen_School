@@ -1,3 +1,4 @@
+import { PrivacyLine } from './Privacy';
 import { useCallback, useEffect, useState } from 'react';
 import { Confirmation } from '../components/a11y/RouteAnnouncer';
 import { Button } from '../components/ui/Button';
@@ -107,6 +108,7 @@ function SubmitForm() {
           </p>
         )}
       </div>
+      <PrivacyLine />
       <Button type="submit" disabled={busy}>
         {busy ? 'Sending…' : 'Send testimonial'}
       </Button>

@@ -29,8 +29,8 @@ export default function Academics({ section }: { section: 'primary' | 'secondary
             Apply for a place
           </h2>
           <p className="mt-2 text-base text-ink">
-            The online form is a demonstration while this website is being tested. To apply for a place, contact the
-            school.
+            Apply online in a few minutes. You do not need an account, and the school will contact you about the next
+            steps.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <Link to="/admissions" className={buttonClasses()}>

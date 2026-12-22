@@ -6,10 +6,12 @@
  * check in `app.ts`, like every admin route. Controllers stay thin: parse,
  * call the service, return the shaped record.
  *
- * There is no `DELETE` here, on purpose. Archive is the only way out (Q11).
+ * Permanent deletion (ADR-041) is `DELETE /:id/permanent` with `{ confirm: id }`,
+ * and only for an archived record. There is no plain `DELETE /:id`.
  */
 
 import { Router } from 'express';
+import { z } from 'zod';
 import { AppError } from '../../errors.js';
 import {
   INBOX_SORTS,
@@ -20,6 +22,8 @@ import {
 import { enquiries, visitRequests } from '../../services/inbox-kinds.js';
 
 type Service = typeof enquiries | typeof visitRequests;
+
+const confirmSchema = z.object({ confirm: z.string().min(1).max(64) }).strict();
 
 function mount(router: Router, base: string, service: Service, sorts: readonly string[]): void {
   const listQuery = inboxListQuerySchema(sorts);
@@ -50,6 +54,15 @@ function mount(router: Router, base: string, service: Service, sorts: readonly s
 
   router.post(`${base}/:id/unarchive`, async (req, res) => {
     res.status(200).json(await service.unarchive(String(req.params.id)));
+  });
+
+  router.delete(`${base}/:id/permanent`, async (req, res) => {
+    const parsed = confirmSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError('VALIDATION_ERROR', 'The confirmation did not match this record.', { confirm: 'is required' });
+    }
+    await service.permanentlyDelete(String(req.params.id), parsed.data.confirm, req.auth!.adminId);
+    res.status(204).end();
   });
 }
 

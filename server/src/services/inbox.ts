@@ -7,7 +7,9 @@
  * document into a response (AGENTS.md §6).
  *
  * Rules that are easy to "simplify" away:
- *  - **Archive is not delete**, and there is no delete at all (Q11).
+ *  - **Archive is not delete.** Permanent deletion exists (ADR-041) but only
+ *    for an archived record, with the id repeated as confirmation, and it
+ *    writes an audit entry holding the id and nothing the record contained.
  *  - **An archived record cannot change status** (`409`). It is no longer
  *    active; unarchive it first. The same reasoning stops trashed applications
  *    being edited.
@@ -17,11 +19,14 @@
  *    exists only to tell "not found" from "wrong state" for the error message.
  */
 
-import type { Model } from 'mongoose';
+import { Types, type Model } from 'mongoose';
 import { AppError } from '../errors.js';
+import { createLogger } from '../logger.js';
+import { AuditLog, type AuditAction } from '../models/auditlog.js';
 import type { InboxBaseShape, InboxStatus } from '../models/inbox.js';
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
+const auditLogger = createLogger('error');
 
 function assertId(id: string): void {
   if (!OBJECT_ID.test(id)) {
@@ -39,6 +44,9 @@ export interface InboxKind<TShape extends InboxBaseShape, TItem, TDetail> {
   model: Model<TShape>;
   /** Singular noun for messages, e.g. "enquiry". */
   noun: string;
+  /** Audit action and target type for a permanent deletion (ADR-041). */
+  deleteAction: AuditAction;
+  targetType: string;
   /** Space-separated fields for the list. Named, never `*`. */
   listFields: string;
   detailFields: string;
@@ -176,6 +184,47 @@ export function inboxService<TShape extends InboxBaseShape, TItem, TDetail>(
         { $set: { archivedAt: new Date() } },
         `This ${noun} is already archived.`,
       );
+    },
+
+    /**
+     * Permanently deletes an archived record — ADR-041. `confirm` must equal
+     * the id, so a stray or replayed request cannot destroy the wrong one.
+     * The delete is conditional on `archivedAt`, so a record unarchived in
+     * the meantime is not removed.
+     */
+    async permanentlyDelete(id: string, confirm: string, adminId: Types.ObjectId, now: Date = new Date()): Promise<void> {
+      if (confirm !== id) {
+        throw new AppError('VALIDATION_ERROR', 'The confirmation did not match this record.', {
+          confirm: `must equal the ${noun} id`,
+        });
+      }
+      assertId(id);
+      const result = await model.deleteOne({ _id: id, archivedAt: { $ne: null } });
+      if (result.deletedCount !== 1) {
+        const exists = await model.exists({ _id: id });
+        if (!exists) throw notFound();
+        throw new AppError('CONFLICT', `Archive this ${noun} before deleting it permanently.`);
+      }
+
+      // The audit entry records that it happened, never what the record held.
+      try {
+        await AuditLog.create({
+          at: now,
+          actorId: adminId,
+          action: kind.deleteAction,
+          targetType: kind.targetType,
+          targetId: new Types.ObjectId(id),
+          ip: null,
+          userAgent: null,
+          meta: null,
+        });
+      } catch (error) {
+        // The record is already gone; there is nothing to roll back.
+        auditLogger.error('audit_write_failed', {
+          action: kind.deleteAction,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     },
 
     unarchive(id: string): Promise<TDetail> {

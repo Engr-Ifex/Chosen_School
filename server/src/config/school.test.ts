@@ -14,11 +14,13 @@ import {
  * school made, not something a refactor should be able to alter quietly.
  */
 describe('approved class list', () => {
-  it('has the eight primary classes in the school order', () => {
+  it('has the ten primary classes in the school order (ADR-042)', () => {
     expect([...PRIMARY_CLASSES]).toEqual([
       'PG',
       'KG1',
       'KG2',
+      'Nursery 1',
+      'Nursery 2',
       'Basic 1',
       'Basic 2',
       'Basic 3',
@@ -31,8 +33,8 @@ describe('approved class list', () => {
     expect([...SECONDARY_CLASSES]).toEqual(['JSS1', 'JSS2', 'JSS3', 'SS1', 'SS2', 'SS3']);
   });
 
-  it('totals fourteen classes across both sections', () => {
-    expect(PRIMARY_CLASSES.length + SECONDARY_CLASSES.length).toBe(14);
+  it('totals sixteen classes across both sections', () => {
+    expect(PRIMARY_CLASSES.length + SECONDARY_CLASSES.length).toBe(16);
   });
 
   it('exposes the lists by section', () => {

@@ -29,7 +29,7 @@ afterEach(() => {
 describe('routes', () => {
   it('serves the home page at /', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: /primary & secondary/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: /building bright minds/i })).toBeTruthy();
   });
 
   it('serves the admission form at /admissions', async () => {

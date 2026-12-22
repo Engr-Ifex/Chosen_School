@@ -43,6 +43,14 @@ export function hasContactDetails(site: PublicSite | null): boolean {
   return Boolean(site && (site.address || site.phone || site.email || site.whatsapp || site.mapUrl || site.social.length));
 }
 
+/** "0813 435 8316, 0806 127 4046" → two numbers. Commas, semicolons or slashes separate them. */
+export function splitPhones(value: string): string[] {
+  return value
+    .split(/[,;/]/)
+    .map((part) => part.trim())
+    .filter((part) => part.replace(/\D/g, '').length > 0);
+}
+
 export function SchoolContact({ site, tone = 'light' }: { site: PublicSite; tone?: 'light' | 'dark' }) {
   const link = tone === 'dark' ? 'text-white underline hover:text-white/80' : 'text-brand underline hover:text-brand-hover';
   const label = tone === 'dark' ? 'text-white/70' : 'text-muted';
@@ -73,9 +81,15 @@ export function SchoolContact({ site, tone = 'light' }: { site: PublicSite; tone
       {site.phone && (
         <p>
           <span className={`block ${label}`}>Phone</span>
-          <a className={link} href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>
-            {site.phone}
-          </a>
+          {/* Several numbers may be entered, separated by commas: one call link each. */}
+          {splitPhones(site.phone).map((number, index) => (
+            <span key={number}>
+              {index > 0 && ', '}
+              <a className={link} href={`tel:${number.replace(/[^\d+]/g, '')}`}>
+                {number}
+              </a>
+            </span>
+          ))}
         </p>
       )}
       {site.email && (

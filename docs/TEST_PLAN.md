@@ -137,7 +137,7 @@ Each test runs against an in-memory MongoDB with the real Express app.
 | API-A35 | `PATCH` with a field other than `status`, or `status: "confirmed"` | `422`; record unchanged |
 | API-A36 | `PATCH` status change | Persisted, `statusUpdatedAt` set, filterable by status; repeating the same status changes nothing |
 | API-A37 | Archive, then list, then unarchive | Leaves the active list, appears under `archived=true`, document still exists; archived records cannot change status or be archived twice (`409`) |
-| API-A38 | `DELETE /admin/enquiries/:id` | `404` — no delete route exists (Q11) |
+| API-A38 | Permanent delete of an enquiry or visit request (ADR-041) | `404` for `DELETE /:id` (no such route); on `/:id/permanent`: `409` while not archived, `422` with a wrong `confirm`, `204` when archived and confirmed — the document is gone and an audit entry holds the id only; `401` without a session, `403` without CSRF |
 | API-A39 | Announcement body with `<script>`, an `on*` attribute and a `javascript:` link | Stored body contains none of them; text kept; links limited to http(s)/mailto/tel |
 | API-A40 | Publish / list without a session, and publish without the CSRF token | `401`, `401`, `403` |
 | API-A41 | `PATCH` sets `status`, or changes `kind` to `event` without dates | `422` both; body re-sanitised on update |
@@ -375,6 +375,12 @@ add synthetic content so lists, details and editors are not empty.
 admission completed at 375 px; no horizontal scroll at 320 px. Findings, fixes and the residual
 issues (no screen reader run; reduced motion and hover-state contrast not observed) are recorded in
 `ROADMAP.md` S20.
+
+**Re-scan (21 December 2026, ADR-040 to ADR-042):** with the school's content loaded locally, 0
+violations on 20 public page/width combinations (home, privacy, about, both academics pages,
+admissions, FAQs, news, contact, testimonials at 1280 and 375). The enquiry detail after a
+permanent delete lacked an `h1` (moderate); fixed. Note: axe must be injected into each iframe and
+run there — calling the parent's `axe.run` on an iframe's document scans the parent page.
 
 ---
 

@@ -21,6 +21,7 @@ const LINKS = [
   { to: '/testimonials', label: 'Testimonials' },
   { to: '/faqs', label: 'FAQs' },
   { to: '/contact', label: 'Contact' },
+  { to: '/privacy', label: 'Privacy' },
 ];
 
 export function SiteFooter() {

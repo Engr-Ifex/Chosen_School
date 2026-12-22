@@ -36,6 +36,8 @@ const BASE_DETAIL = `${BASE_LIST} statusUpdatedAt updatedAt`;
 export const enquiries = inboxService({
   model: Enquiry,
   noun: 'enquiry',
+  deleteAction: 'enquiry.permanently_deleted',
+  targetType: 'enquiry',
   listFields: BASE_LIST,
   detailFields: `${BASE_DETAIL} message`,
   defaultSort: '-createdAt',
@@ -57,6 +59,8 @@ const visitItem = (doc: Doc) => ({
 export const visitRequests = inboxService({
   model: VisitRequest,
   noun: 'visit request',
+  deleteAction: 'visit_request.permanently_deleted',
+  targetType: 'visit_request',
   listFields: `${BASE_LIST} preferredDate preferredTime`,
   detailFields: `${BASE_DETAIL} preferredDate preferredTime message`,
   // Soonest requested day first: that is the order the school follows up in.

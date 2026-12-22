@@ -4,8 +4,10 @@ import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useAdminSession } from '../../components/admin/SessionGate';
 import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
+import { ConfirmPanel } from '../../components/a11y/RouteAnnouncer';
 import {
   archiveInboxItem,
+  deleteInboxItem,
   fetchInboxItem,
   INBOX_STATUS_LABELS,
   setInboxStatus,
@@ -53,6 +55,8 @@ export default function AdminInboxDetail({ kind }: { kind: InboxKind }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleted, setDeleted] = useState(false);
 
   const load = useCallback(async () => {
     const result = await fetchInboxItem(kind, id);
@@ -79,6 +83,21 @@ export default function AdminInboxDetail({ kind }: { kind: InboxKind }) {
     }
   }
 
+  async function deletePermanently() {
+    if (!session || !record || busy) return;
+    setBusy(true);
+    setActionError(null);
+    const result = await deleteInboxItem(kind, record.id, session.csrfToken);
+    setBusy(false);
+    if (result.ok) {
+      setConfirmingDelete(false);
+      setDeleted(true);
+      setRecord(null);
+    } else {
+      setActionError(result.message);
+    }
+  }
+
   return (
     <AdminLayout>
       <div className="py-8">
@@ -94,7 +113,14 @@ export default function AdminInboxDetail({ kind }: { kind: InboxKind }) {
           </div>
         )}
 
-        {!record && !loadError && <p className="mt-6 text-muted">Loading…</p>}
+        {deleted && (
+          <div role="status" className="mt-6 rounded-[var(--radius-card)] border border-success/30 bg-success-soft p-4">
+            <h1 className="text-xl font-semibold text-success">Deleted permanently.</h1>
+            <p className="mt-1 text-sm text-ink">This {copy.singular.toLowerCase()} no longer exists and cannot be recovered.</p>
+          </div>
+        )}
+
+        {!record && !loadError && !deleted && <p className="mt-6 text-muted">Loading…</p>}
 
         {record && session && (
           <>
@@ -188,7 +214,8 @@ export default function AdminInboxDetail({ kind }: { kind: InboxKind }) {
                 Archive
               </h2>
               <p className="mt-2 text-sm text-muted">
-                Archiving moves this out of the active inbox. Nothing is deleted, and it can be unarchived at any time.
+                Archiving moves this out of the active inbox. Nothing is deleted, and it can be unarchived at any time. Once
+                archived, it can be deleted permanently.
               </p>
               <div className="mt-3">
                 {record.archivedAt ? (
@@ -212,6 +239,39 @@ export default function AdminInboxDetail({ kind }: { kind: InboxKind }) {
                 )}
               </div>
             </section>
+
+            {record.archivedAt && (
+              <section aria-labelledby="delete-heading" className="mt-8">
+                <h2 id="delete-heading" className="text-lg font-semibold text-brand-dark">
+                  Delete permanently
+                </h2>
+                <p className="mt-2 text-sm text-muted">
+                  The privacy page tells parents their details are deleted once dealt with. There are no backups: a deleted{' '}
+                  {copy.singular.toLowerCase()} cannot be recovered.
+                </p>
+                {!confirmingDelete ? (
+                  <div className="mt-3">
+                    <Button data-confirm-trigger variant="danger" size="sm" disabled={busy} onClick={() => setConfirmingDelete(true)}>
+                      Delete permanently
+                    </Button>
+                  </div>
+                ) : (
+                  <ConfirmPanel label="Confirm permanent delete" className="mt-3 rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-3">
+                    <p className="text-sm text-ink">
+                      Delete the {copy.singular.toLowerCase()} from <strong>{record.name}</strong> permanently? This cannot be undone.
+                    </p>
+                    <div className="mt-2 flex gap-2">
+                      <Button size="sm" variant="danger" disabled={busy} onClick={() => void deletePermanently()}>
+                        Delete permanently
+                      </Button>
+                      <Button data-autofocus size="sm" variant="ghost" onClick={() => setConfirmingDelete(false)}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </ConfirmPanel>
+                )}
+              </section>
+            )}
           </>
         )}
       </div>

@@ -52,7 +52,10 @@
 | ADR-036 | Go live without backups; S15 deferred (risk accepted) | Accepted |
 | ADR-037 | Gallery photos staged privately, copied out on publish (D-13) | Accepted |
 | ADR-038 | Testimonials: draft consent wording now; display name set per item (D-07 interim, D-06) | Accepted |
-| ADR-039 | Admission form labelled a demonstration during Stage 1 | Accepted |
+| ADR-039 | Admission form labelled a demonstration during Stage 1 | Superseded by ADR-040 |
+| ADR-040 | Real applications accepted; privacy page; delete once used | Accepted |
+| ADR-041 | Enquiries and visit requests can be permanently deleted | Accepted |
+| ADR-042 | Class list confirmed; Nursery 1 and 2 added | Accepted |
 
 ---
 
@@ -616,7 +619,7 @@ free tier is acceptable for Stage 2.
 | Q8 | Backup retention | 30 daily + 12 monthly, subject to Q7 |
 | Q9 | PDF approach | `pdfkit`, server-side (ADR-021) |
 | Q10 | Dashboard count definitions | As specified in `API_SPEC.md` §4.1. `applications.thisMonth` added and approved by the owner 10 December 2026: submitted in the current calendar month in school time (UTC+1), excluding trashed |
-| Q11 | Archive vs Trash | Archive only for enquiries and visits; Trash is applications-only |
+| Q11 | Archive vs Trash | Archive only for enquiries and visits; Trash is applications-only. **Superseded 21 Dec 2026 by ADR-041:** archived records can be permanently deleted |
 | Q13 | Admin editing of school information | Fixed structured fields, Option A (ADR-030) |
 | Q14 | Health data in bulk PDF | Excluded (ADR-026) |
 | Q16 | Idle timeout | 60 minutes sliding (ADR-027) |
@@ -633,8 +636,8 @@ or decisions the school must make. None can be closed by approving a document.
 | Q2 | Proxy survives a ~60 s cold start | Must be measured on the deployed domains (TEST_PLAN T2) |
 | Q3 | Keep-alive acceptable under Render's terms | Unverified; do not rely on it until checked |
 | Q6 | Atlas tier for Stage 2 | School decision, in writing. SG-02 |
-| Q7 | Retention and permanent-deletion policy | School policy decision |
-| Q12 | Event time-of-day | Date-only is the approved interim model; adding a time is a product change |
+| ~~Q7~~ | Retention and permanent-deletion policy | **Resolved 21 Dec 2026: ADR-040** — deleted once used |
+| ~~Q12~~ | Event time-of-day | **Resolved 21 Dec 2026 by the owner: dates alone are enough** (D-05). No time field |
 | Q15 | Testimonial name display | School preference |
 | **D-12** | Backup destination: second Supabase project, or a third bucket in the application project | Decides whether a compromised API can delete the backups of the data it just corrupted |
 | ~~D-13~~ | Gallery publication control | **Resolved 5 December 2026: ADR-037**, stage-then-publish |
@@ -736,8 +739,8 @@ Render, the owner decided not to build backups for now and to accept real applic
 The choice was put as "test data only until backups exist" or "go live without backups". The owner
 chose the second.
 
-**Narrowed by ADR-039 (11 Dec 2026):** the admission form is now labelled a demonstration, so the
-site no longer invites real applications. The no-backups waiver below is unchanged.
+**Narrowed by ADR-039 (11 Dec 2026), then widened again by ADR-040 (21 Dec 2026):** the site
+accepts real applications. The no-backups waiver below is unchanged.
 
 **Decision.** S15 is deferred indefinitely. Gate G3 is **waived by the owner**, not met. D-12 (the
 backup project) stays open until S15 resumes.
@@ -820,7 +823,7 @@ obtained (FR-033), stored as `source: 'admin'`, `consentVersion: 'admin-confirme
 ---
 
 ### ADR-039 — The admission form is labelled a demonstration during Stage 1
-**Status:** Accepted · **Date:** 2026-12-11 · **Owner decision** · **Resolves:** TEST_PLAN §13 condition 7 · **Related:** ADR-009, ADR-036
+**Status:** Superseded by ADR-040 (21 Dec 2026) · was Accepted · **Date:** 2026-12-11 · **Owner decision** · **Resolves:** TEST_PLAN §13 condition 7 · **Related:** ADR-009, ADR-036
 
 **Context.** Stage 1 requires the admission form to be "either disabled or explicitly labelled a
 demonstration" (TEST_PLAN §13, ADR-009). The S20 checklist found it was neither. ADR-036 had chosen
@@ -841,5 +844,68 @@ form still submits, so the flow can be shown. The wording is one constant
 - **Removing the notice is the switch to real applications** and must wait for the Stage 2 gate
   (TEST_PLAN §14) or a new owner decision. It is a code change, not a setting, so it cannot be
   switched off by accident.
+
+---
+
+### ADR-040 — Real applications accepted; privacy page; delete once used
+**Status:** Accepted · **Date:** 2026-12-21 · **Owner decision, risk knowingly accepted** · **Supersedes:** ADR-039 · **Resolves:** Q7, D-09 · **Related:** ADR-009, ADR-036
+
+**Context.** ADR-039 labelled the admission form a demonstration. On 21 December 2026 the owner
+decided to go live with real applications instead, and asked for a privacy page stating that
+information is deleted immediately after use. Asked what "after use" means, the owner chose: once
+the admission decision has been given.
+
+**Decision.**
+- The "Demonstration only" notice is removed; the site invites real applications.
+- A public **Privacy** page (`/privacy`) says what each form collects, why, who can see it, where it
+  is stored, when it is deleted, and how to ask for access, correction or deletion. It is linked from
+  the footer and beside the submit button of every form.
+- **Retention (Q7, D-09):** an application is permanently deleted once the school has given the
+  parent its admission decision (if admitted, after the details are copied into the school's own
+  records). An enquiry or visit request is permanently deleted once it has been dealt with (ADR-041).
+  A published testimonial stays while published and is deleted on request. Deletion is done by the
+  administrator; the system does not delete on a timer.
+
+**Consequences — stated plainly.**
+- **The Stage 2 gate (TEST_PLAN §14) is not met and is waived by the owner**, as G3 was by ADR-036.
+  Open at the time of this decision: no backups (ADR-036); the testimonial consent wording is a
+  draft (D-07); no legal review of the privacy wording (D-11); T1 not run; Vercel eligibility (Q1)
+  and the Atlas tier (Q6) unanswered. The privacy wording was drafted by the developer from what the
+  system does, not by a lawyer.
+- The privacy page promises deletion. **The promise holds only if the administrator actually
+  deletes**: the dashboard makes it possible; nothing makes it automatic.
+- Removing the notice is a code change, as ADR-039 intended.
+
+---
+
+### ADR-041 — Enquiries and visit requests can be permanently deleted
+**Status:** Accepted · **Date:** 2026-12-21 · **Owner decision** · **Supersedes:** Q11 (archive only) · **Related:** ADR-040
+
+**Context.** Q11 allowed only archiving for enquiries and visit requests. ADR-040 promises that
+information is deleted after use, which archive-only could not keep.
+
+**Decision.** An **archived** enquiry or visit request can be permanently deleted by the
+administrator: `DELETE /admin/enquiries/:id/permanent` and `/admin/visit-requests/:id/permanent`,
+body `{ "confirm": "<id>" }`, `204`. A record must be archived first, mirroring Trash-before-delete
+for applications. An audit entry (`enquiry.permanently_deleted`, `visit_request.permanently_deleted`)
+records that it happened and nothing the record contained. There is still no Trash for these
+records: archive is the recoverable step.
+
+**Consequences.** With no backups (ADR-036) a deleted message is gone for good; the two-step
+archive-then-confirm is the only safeguard. TEST_PLAN API-A38 changes from "no delete route" to
+the new behaviour.
+
+---
+
+### ADR-042 — Class list confirmed by the school; Nursery 1 and 2 added
+**Status:** Accepted · **Date:** 2026-12-21 · **Owner decision on the school's list** · **Resolves:** D-03 (classes)
+
+**Decision.** The school confirmed its classes. Primary, in order: PG, KG1, KG2, **Nursery 1,
+Nursery 2**, Basic 1 to Basic 5 (ten). Secondary: JSS1 to JSS3, SS1 to SS3 (six), keeping the JSS
+spelling already stored on records, so no stored value changes. The list stays fixed configuration
+in `server/src/config/school.ts`.
+
+**Consequences.** Adding classes changes no stored record; existing applications keep their values.
+Academic session names are also supplied (2026/2027, current), so D-03 is closed.
 
 ---

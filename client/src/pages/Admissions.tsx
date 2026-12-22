@@ -17,7 +17,8 @@ import {
   type AdmissionFormValues,
 } from '../lib/admission-form';
 import { fetchPlacementOptions, submitApplication, type FieldErrors, type PlacementOptions } from '../lib/api';
-import { ADMISSION_DEMO_NOTICE, SUBMISSION_SUCCESS_MESSAGE } from '../lib/messages';
+import { SUBMISSION_SUCCESS_MESSAGE } from '../lib/messages';
+import { PrivacyLine } from './Privacy';
 
 /**
  * The admission form — docs/DESIGN.md §4.4, ROADMAP S04.
@@ -212,20 +213,6 @@ export default function Admissions() {
       <div className="py-10">
         <h1 className="text-3xl font-semibold text-brand-dark">Apply for admission</h1>
 
-        {/* Stage 1: the form is labelled a demonstration (ADR-039). */}
-        <section aria-labelledby="demo-notice" className="mt-4">
-          <div className="rounded-[var(--radius-card)] border-2 border-warning bg-warning-soft p-4">
-            <h2 id="demo-notice" className="text-base font-semibold text-warning">
-              {ADMISSION_DEMO_NOTICE.heading}
-            </h2>
-            <p className="mt-1 text-sm text-ink">
-              {ADMISSION_DEMO_NOTICE.body}{' '}
-              <Link to="/contact" className="font-medium text-brand underline hover:text-brand-hover">
-                {ADMISSION_DEMO_NOTICE.contact}
-              </Link>
-            </p>
-          </div>
-        </section>
         <p className="mt-3 text-base text-ink">
           This is the school's admission form. You do not need an account.
           Fields marked <span className="font-medium">(required)</span> must be completed.
@@ -531,11 +518,10 @@ export default function Admissions() {
           </fieldset>
 
           <div className="flex flex-wrap items-center gap-4 border-t border-line pt-6">
-            {/* Repeated where the parent acts, and tied to the button for screen readers. */}
-            <p id="demo-reminder" className="w-full text-sm font-medium text-warning">
-              {ADMISSION_DEMO_NOTICE.heading}: please do not enter real details about a child.
-            </p>
-            <Button type="submit" aria-describedby="demo-reminder" disabled={submitting || optionsFailed}>
+            <div className="w-full">
+              <PrivacyLine />
+            </div>
+            <Button type="submit" disabled={submitting || optionsFailed}>
               {submitting ? 'Submitting…' : 'Submit application'}
             </Button>
             <p className="text-sm text-muted">

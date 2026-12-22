@@ -1,3 +1,4 @@
+import { PrivacyLine } from './Privacy';
 import { useRef, useState } from 'react';
 import { Confirmation } from '../components/a11y/RouteAnnouncer';
 import { Button } from '../components/ui/Button';
@@ -254,6 +255,7 @@ function InboxForm({
           );
         })}
 
+        <PrivacyLine />
         <Button type="submit" disabled={submitting}>
           {submitting ? 'Sending…' : submitLabel}
         </Button>

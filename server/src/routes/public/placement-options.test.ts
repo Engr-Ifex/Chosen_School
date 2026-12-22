@@ -47,13 +47,13 @@ describe.skipIf(!run)('GET /api/v1/public/placement-options', () => {
     await Settings.deleteMany({});
   });
 
-  it('returns all fourteen approved classes in order', async () => {
+  it('returns all sixteen approved classes in order (ADR-042)', async () => {
     const response = await request(app()).get('/api/v1/public/placement-options');
 
     expect(response.status).toBe(200);
     expect(response.body.primary).toEqual([...PRIMARY_CLASSES]);
     expect(response.body.secondary).toEqual([...SECONDARY_CLASSES]);
-    expect(response.body.primary).toHaveLength(8);
+    expect(response.body.primary).toHaveLength(10);
     expect(response.body.secondary).toHaveLength(6);
   });
 
@@ -62,7 +62,7 @@ describe.skipIf(!run)('GET /api/v1/public/placement-options', () => {
     const response = await request(app()).get('/api/v1/public/placement-options');
 
     expect(response.status).toBe(200);
-    expect(response.body.primary).toHaveLength(8);
+    expect(response.body.primary).toHaveLength(10);
     expect(response.body.currentSession).toBe(DEFAULT_ACADEMIC_SESSION);
   });
 
@@ -77,7 +77,7 @@ describe.skipIf(!run)('GET /api/v1/public/placement-options', () => {
     const response = await request(app()).get('/api/v1/public/placement-options');
 
     expect(response.body.currentSession).toBe('2030/2031');
-    expect(response.body.primary).toHaveLength(8);
+    expect(response.body.primary).toHaveLength(10);
   });
 
   it('returns no school contact details or internal identifiers', async () => {

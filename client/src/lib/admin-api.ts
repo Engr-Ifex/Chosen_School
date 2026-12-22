@@ -434,6 +434,11 @@ export function unarchiveInboxItem(kind: InboxKind, id: string, csrfToken: strin
   return inboxMutation(kind, id, 'unarchive', csrfToken);
 }
 
+/** Permanently deletes an archived enquiry or visit request — ADR-041. */
+export function deleteInboxItem(kind: InboxKind, id: string, csrfToken: string) {
+  return mutate(`/admin/${kind}/${encodeURIComponent(id)}/permanent`, 'DELETE', csrfToken, { confirm: id });
+}
+
 // ---------------------------------------------------------------------------
 // Announcements, events and categories — API_SPEC §4.5, §4.9
 // ---------------------------------------------------------------------------

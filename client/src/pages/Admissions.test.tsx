@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Admissions from './Admissions';
-import { ADMISSION_DEMO_NOTICE, SUBMISSION_SUCCESS_MESSAGE } from '../lib/messages';
+import { SUBMISSION_SUCCESS_MESSAGE } from '../lib/messages';
 import * as api from '../lib/api';
 
 /**
@@ -221,16 +221,13 @@ describe('Admissions form', () => {
       expect(screen.getByText(SUBMISSION_SUCCESS_MESSAGE)).toBeTruthy();
     });
   });
-  it('labels the form a demonstration, above it and at the submit button (ADR-039)', async () => {
+  it('accepts real applications: no demonstration label, and a privacy link by the button (ADR-040)', async () => {
     renderPage();
     await screen.findByLabelText(/surname \(required\)/i);
 
-    expect(screen.getByRole('heading', { name: ADMISSION_DEMO_NOTICE.heading })).toBeTruthy();
-    expect(screen.getByText(ADMISSION_DEMO_NOTICE.body, { exact: false })).toBeTruthy();
-    expect(screen.getByRole('link', { name: ADMISSION_DEMO_NOTICE.contact }).getAttribute('href')).toBe('/contact');
-    const submit = screen.getByRole('button', { name: /submit application/i });
-    expect(submit.getAttribute('aria-describedby')).toBe('demo-reminder');
-    expect(document.getElementById('demo-reminder')?.textContent).toMatch(/do not enter real details/i);
+    expect(screen.queryByText(/demonstration/i)).toBeNull();
+    expect(screen.queryByText(/do not enter real details/i)).toBeNull();
+    expect(screen.getByRole('link', { name: 'privacy notice' }).getAttribute('href')).toBe('/privacy');
   });
 
   it('does not ask the parent for an academic session', async () => {

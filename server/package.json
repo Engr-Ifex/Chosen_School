@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.test.json",
     "seed": "tsx --env-file=.env src/scripts/seed.ts",
     "seed:dev": "tsx --env-file=.env --env-file=.env.development src/scripts/seed.ts",
+    "load-content": "tsx --env-file=.env src/scripts/load-content.ts",
+    "load-content:dev": "tsx --env-file=.env --env-file=.env.development src/scripts/load-content.ts",
     "sync-indexes": "tsx --env-file=.env src/scripts/sync-indexes.ts",
     "sync-indexes:dev": "tsx --env-file=.env --env-file=.env.development src/scripts/sync-indexes.ts",
     "provision-admin": "tsx --env-file=.env src/scripts/provision-admin.ts",

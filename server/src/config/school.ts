@@ -14,7 +14,7 @@
  * migration; see docs/DATA_MODEL.md §12.
  *
  * **Order matters.** The lists are rendered in this order in the dropdown, and
- * it is the school's order: PG first, then KG, then Basic. Do not sort them
+ * it is the school's order: PG first, then KG, then Nursery, then Basic (ADR-042). Do not sort them
  * alphabetically — "Basic 1" would land before "KG1".
  *
  * Changing this file is a school-policy change, not a refactor.
@@ -24,6 +24,8 @@ export const PRIMARY_CLASSES = [
   'PG',
   'KG1',
   'KG2',
+  'Nursery 1',
+  'Nursery 2',
   'Basic 1',
   'Basic 2',
   'Basic 3',

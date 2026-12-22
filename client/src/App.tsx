@@ -8,6 +8,7 @@ import About from './pages/About';
 import Academics from './pages/Academics';
 import Contact from './pages/Contact';
 import Faqs from './pages/Faqs';
+import Privacy from './pages/Privacy';
 import Testimonials from './pages/Testimonials';
 import Gallery from './pages/Gallery';
 import News from './pages/News';
@@ -76,6 +77,7 @@ export default function App() {
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/faqs" element={<Faqs />} />
           <Route path="/testimonials" element={<Testimonials />} />
+          <Route path="/privacy" element={<Privacy />} />
         </Route>
 
         {/* Admin: sign-in is public, everything else sits behind the gate. */}

@@ -819,12 +819,12 @@ reopened without a reason.
 | Q4 | File storage provider? | Resolved — **Supabase Storage** (ADR-032; supersedes ADR-019) |
 | Q5 | Backup destination? | Resolved — Supabase Storage backup project, subject to **D-12** |
 | Q6 | Atlas Free accepted for Stage 2, or upgrade? | **Open** — SG-02, school decision |
-| Q7 | Retention and permanent-deletion policy? | **Open** — school decision |
+| Q7 | Retention and permanent-deletion policy? | **Resolved 21 Dec 2026 (ADR-040)** — deleted once used |
 | Q8 | Backup retention period? | Resolved — 30 daily + 12 monthly, subject to Q7 |
 | Q9 | PDF generation approach? | Resolved — `pdfkit` (ADR-021) |
 | Q10 | Dashboard count definitions? | Resolved — `API_SPEC.md` §4.1 |
-| Q11 | Archive vs Trash for enquiries and visits? | Resolved — archive only; Trash is applications-only |
-| Q12 | Event time-of-day? | **Partly** — date-only approved as the interim model; a time is a product change |
+| Q11 | Archive vs Trash for enquiries and visits? | Superseded by ADR-041 — archive, then permanent delete |
+| Q12 | Event time-of-day? | Resolved 21 Dec 2026 — dates alone |
 | Q13 | Does the admin edit school information (FR-003), and where? | Resolved — fixed structured fields, `pagecontents` collection (ADR-030) |
 | Q14 | Health data in bulk PDF? | Resolved — excluded (ADR-026) |
 | Q15 | Testimonial name display? | **Open** — school preference |
